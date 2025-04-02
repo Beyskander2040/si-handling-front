@@ -1,4 +1,4 @@
-# FrontEnd PlanFormation
+# SI-Handling-Front
 
 
 
@@ -15,14 +15,14 @@ Already a pro? Just edit this README.md and make it your own. Want to make it ea
 
 ```
 cd existing_repo
-git remote add origin https://git.progress.tn:4443/progress_devs/dgfp/plateforme-plan-formation/frontend-planformation.git
+git remote add origin https://git.progress.tn:4443/progress_devs/tunisair-handling/si-handling/si-handling-front.git
 git branch -M main
 git push -uf origin main
 ```
 
 ## Integrate with your tools
 
-- [ ] [Set up project integrations](https://git.progress.tn:4443/progress_devs/dgfp/plateforme-plan-formation/frontend-planformation/-/settings/integrations)
+- [ ] [Set up project integrations](https://git.progress.tn:4443/progress_devs/tunisair-handling/si-handling/si-handling-front/-/settings/integrations)
 
 ## Collaborate with your team
 
