@@ -1,0 +1,46 @@
+stages:
+  - build
+  - deploy
+  - test
+
+variables:
+  ANGULAR_CLI: "19.2.1"
+
+build:
+  stage: build
+  image: node:22.11.0-slim
+  script:
+    - echo "Installing dependencies..."
+    - npm install --legacy-peer-deps
+    - echo "Installing Angular CLI..."
+    - npm install -g @angular/cli@$ANGULAR_CLI
+    - echo "Building project..."
+    - ng build --configuration production
+  artifacts:
+    paths:
+      - dist/
+    expire_in: 1 week
+
+deploy-job:      # This job runs in the deploy stage.
+  stage: deploy  # It only runs when *both* jobs in the test stage complete successfully.
+  environment: production
+  script:
+    - echo "Deploying application..."
+    - sshpass -p "Pdgfp2025" scp -r dist/demo1/* progressl-dgfptest@ftp.progresstn.com:/home/progressl/devs/dgfptetst
+    - echo "Application successfully deployed."
+
+test:
+  stage: test
+  needs:
+    - job: build
+      artifacts: true
+  image: node:22.11.0-slim
+  before_script:
+    - apt-get update && apt-get install -y chromium
+    - npm install --legacy-peer-deps
+  script:
+    - npm run test -- --watch=false --browsers=ChromeHeadless
+  artifacts:
+    paths:
+      - dist/demo1
+    expire_in: 1 hour
