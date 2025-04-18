@@ -26,6 +26,9 @@ export class UserModel extends AuthModel {
     email: boolean;
     sms: boolean;
     phone: boolean;
+    role: string;
+    userId: string;
+
   };
   // email settings
   emailSettings?: {
@@ -63,4 +66,5 @@ export class UserModel extends AuthModel {
     this.address = user.address;
     this.socialNetworks = user.socialNetworks;
   }
+  
 }

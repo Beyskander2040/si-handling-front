@@ -45,7 +45,7 @@ export class AuthHTTPService {
         auth.expiresIn = new Date(Date.now() + 100 * 24 * 60 * 60 * 1000);
         return auth;
       })
-    );
+    ); 
   }
 
   createUser(user: UserModel): Observable<any> {

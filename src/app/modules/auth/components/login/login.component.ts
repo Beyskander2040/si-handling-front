@@ -15,8 +15,8 @@ import { ActivatedRoute, Router } from '@angular/router';
 export class LoginComponent implements OnInit, OnDestroy {
   // KeenThemes mock, change it to:
   defaultAuth: any = {
-    email: 'admin@demo.com',
-    password: 'demo',
+    email: 'skanderbey2040@gmail.com',
+    password: '',
   };
   loginForm: FormGroup;
   hasError: boolean;

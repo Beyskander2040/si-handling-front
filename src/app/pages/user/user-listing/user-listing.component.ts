@@ -2,11 +2,10 @@ import { AfterViewInit, ChangeDetectorRef, Component, EventEmitter, OnDestroy, O
 import { NgForm } from '@angular/forms';
 import { SwalComponent } from '@sweetalert2/ngx-sweetalert2';
 import { Observable } from 'rxjs';
-import { DataTablesResponse, IUserModel, UserService } from 'src/app/_fake/services/user-service';
 import { SweetAlertOptions } from 'sweetalert2';
 import moment from 'moment';
-import { IRoleModel, RoleService } from 'src/app/_fake/services/role.service';
 import { Config } from 'datatables.net';
+import { DataTablesResponse, IUserModel, UserServicesTest } from '../services/user-service-test';
 
 @Component({
     selector: 'app-user-listing',
@@ -15,13 +14,22 @@ import { Config } from 'datatables.net';
     standalone: false
 })
 export class UserListingComponent implements OnInit, AfterViewInit, OnDestroy {
+delete($event: number) {
+throw new Error('Method not implemented.');
+}
+edit($event: number) {
+throw new Error('Method not implemented.');
+}
+create() {
+throw new Error('Method not implemented.');
+}
 
   isCollapsed1 = false;
   isCollapsed2 = true;
 
   isLoading = false;
 
-  users: DataTablesResponse;
+  users: [];//DataTablesResponse;
 
   datatableConfig: Config = {};
 
@@ -39,39 +47,54 @@ export class UserListingComponent implements OnInit, AfterViewInit, OnDestroy {
 
   roles$: Observable<DataTablesResponse>;
 
-  constructor(private apiService: UserService, private roleService: RoleService, private cdr: ChangeDetectorRef) { }
+  constructor(private apiService: UserServicesTest, private cdr: ChangeDetectorRef) {
+    this.initDataTable();
+   }
 
   ngAfterViewInit(): void {
   }
 
   ngOnInit(): void {
+    console.log('init user listing component')
+    
+    this.initDataTable();
+  }    
+ 
+  initDataTable() {
+
     this.datatableConfig = {
       serverSide: true,
       ajax: (dataTablesParameters: any, callback) => {
-        this.apiService.getUsers(dataTablesParameters).subscribe(resp => {
-          callback(resp);
+        this.apiService.getUsers([]).subscribe(resp => {
+          console.log('[DataTable] Response:', resp);
+          callback({
+            draw: resp.draw,
+            recordsTotal: resp.recordsTotal,
+            recordsFiltered: resp.recordsFiltered,
+            data: resp.data,
+          });
         });
       },
       columns: [
         {
-          title: 'Name', data: 'name', render: function (data, type, full) {
+          title: 'Firstname', data: 'name', render: function (data, type, full) {
             const colorClasses = ['success', 'info', 'warning', 'danger'];
             const randomColorClass = colorClasses[Math.floor(Math.random() * colorClasses.length)];
-
-            const initials = data[0].toUpperCase();
+    
+            const initials = data[0]?.toUpperCase() || '?';
             const symbolLabel = `
               <div class="symbol-label fs-3 bg-light-${randomColorClass} text-${randomColorClass}">
                 ${initials}
               </div>
             `;
-
+    
             const nameAndEmail = `
               <div class="d-flex flex-column" data-action="view" data-id="${full.id}">
-                <a href="javascript:;" class="text-gray-800 text-hover-primary mb-1">${data}</a>
+                <a href="javascript:;" class="text-gray-800 text-hover-primary mb-1">${full.firstname} ${full.lastname}</a>
                 <span>${full.email}</span>
               </div>
             `;
-
+    
             return `
               <div class="symbol symbol-circle symbol-50px overflow-hidden me-3" data-action="view" data-id="${full.id}">
                 <a href="javascript:;">
@@ -83,24 +106,29 @@ export class UserListingComponent implements OnInit, AfterViewInit, OnDestroy {
           }
         },
         {
-          title: 'Role', data: 'role', render: function (data, type, row) {
-            const roleName = row.roles[0]?.name;
-            return roleName || '';
+          title: 'Role',
+          data: 'role',
+          render: function (data) {
+            return data || '';
           },
           orderData: [1],
           orderSequence: ['asc', 'desc'],
           type: 'string',
         },
         {
-          title: 'Last Login', data: 'last_login_at', render: (data, type, full) => {
-            const date = data || full.created_at;
+          title: 'Last Login',
+          data: 'last_login_at', // This might be null — fallback handled below
+          render: (data, type, full) => {
+            const date = data || full.createdAt;
             const dateString = moment(date).fromNow();
             return `<div class="badge badge-light fw-bold">${dateString}</div>`;
           }
         },
         {
-          title: 'Joined Date', data: 'created_at', render: function (data) {
-            return moment(data).format('DD MMM YYYY, hh:mm a');;
+          title: 'Joined Date',
+          data: 'createdAt',
+          render: function (data) {
+            return moment(data).format('DD MMM YYYY, hh:mm a');
           }
         }
       ],
@@ -109,25 +137,9 @@ export class UserListingComponent implements OnInit, AfterViewInit, OnDestroy {
       },
     };
 
-    this.roles$ = this.roleService.getRoles();
   }
+ 
 
-  delete(id: number) {
-    this.apiService.deleteUser(id).subscribe(() => {
-      this.reloadEvent.emit(true);
-    });
-  }
-
-  edit(id: number) {
-    this.aUser = this.apiService.getUser(id);
-    this.aUser.subscribe((user: IUserModel) => {
-      this.userModel = user;
-    });
-  }
-
-  create() {
-    this.userModel = { id: 0, name: '', email: '', };
-  }
 
   onSubmit(event: Event, myForm: NgForm) {
     if (myForm && myForm.invalid) {
@@ -151,42 +163,6 @@ export class UserListingComponent implements OnInit, AfterViewInit, OnDestroy {
       this.isLoading = false;
     };
 
-    const updateFn = () => {
-      this.apiService.updateUser(this.userModel.id, this.userModel).subscribe({
-        next: () => {
-          this.showAlert(successAlert);
-          this.reloadEvent.emit(true);
-        },
-        error: (error) => {
-          errorAlert.text = this.extractText(error.error);
-          this.showAlert(errorAlert);
-          this.isLoading = false;
-        },
-        complete: completeFn,
-      });
-    };
-
-    const createFn = () => {
-      this.userModel.password = 'test123';
-      this.apiService.createUser(this.userModel).subscribe({
-        next: () => {
-          this.showAlert(successAlert);
-          this.reloadEvent.emit(true);
-        },
-        error: (error) => {
-          errorAlert.text = this.extractText(error.error);
-          this.showAlert(errorAlert);
-          this.isLoading = false;
-        },
-        complete: completeFn,
-      });
-    };
-
-    if (this.userModel.id > 0) {
-      updateFn();
-    } else {
-      createFn();
-    }
   }
 
   extractText(obj: any): string {
