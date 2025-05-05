@@ -1,12 +1,12 @@
   import { Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
+import { catchError, Observable, throwError } from 'rxjs';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { UserModel } from '../../models/user.model';
 import { environment } from '../../../../../environments/environment';
 import { AuthModel } from '../../models/auth.model';
 import jwt_decode from 'jwt-decode';
 
-const API_USERS_URL = `${environment.apiUrl}`;
+const API_USERS_URL = `${environment.apiUrl}`;  
 export type UserType = UserModel | undefined;
 
 
@@ -16,14 +16,20 @@ export type UserType = UserModel | undefined;
 export class AuthHTTPService {
   constructor(private http: HttpClient) {}
 
-  // public methods
   login(email: string, password: string): Observable<any> {
     return this.http.post<AuthModel>(`${API_USERS_URL}/auth/login`, {
       email,
       password,
-    });
+    }).pipe(
+      catchError((err) => {
+        // Log error to console
+        console.error('Login error', err);
+  
+        // Return an observable error, so it can be handled downstream
+        return throwError(() => new Error(err?.error?.message || 'Une erreur est survenue'));
+      })
+    );
   }
-
   // CREATE =>  POST: add a new user to the server
   createUser(user: UserModel): Observable<UserModel> {
     return this.http.post<UserModel>(API_USERS_URL, user);
@@ -45,6 +51,7 @@ resetPassword(token: string, newPassword: string): Observable<any> {
     const httpHeaders = new HttpHeaders({
       Authorization: `Bearer ${token}`,
     });
+    console.log('header getuserbytoken',httpHeaders)
     return this.http.get<UserModel>(`${API_USERS_URL}/auth/me`, {
       headers: httpHeaders,
     });

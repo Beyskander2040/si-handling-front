@@ -1,5 +1,5 @@
 import { Injectable, OnDestroy } from '@angular/core';
-import { Observable, BehaviorSubject, of, Subscription } from 'rxjs';
+import { Observable, BehaviorSubject, of, Subscription, throwError } from 'rxjs';
 import { map, catchError, switchMap, finalize } from 'rxjs/operators';
 import { UserModel } from '../models/user.model';
 import { AuthModel } from '../models/auth.model';
@@ -23,6 +23,8 @@ export class AuthService implements OnDestroy {
   currentUserSubject: BehaviorSubject<UserType>;
   isLoadingSubject: BehaviorSubject<boolean>;
 
+  errorMessage: string = ''; // Declare the errorMessage property here
+
   get currentUserValue(): UserType {
     return this.currentUserSubject.value;
   }
@@ -43,18 +45,14 @@ export class AuthService implements OnDestroy {
      this.unsubscribe.push(subscr);
   }
 
-  // public methods
   login(email: string, password: string): Observable<UserType> {
     this.isLoadingSubject.next(true);
     return this.authHttpService.login(email, password).pipe(
-      map((auth: AuthModel) => {
-        const result = this.setAuthFromLocalStorage(auth);
-        return result;
-      }),
+      map((auth: AuthModel) => this.setAuthFromLocalStorage(auth)),
       switchMap(() => this.getUserByToken()),
       catchError((err) => {
-        console.error('err', err);
-        return of(undefined);
+        this.errorMessage = err?.error?.message || 'Une erreur est survenue';
+        return throwError(() => err);
       }),
       finalize(() => this.isLoadingSubject.next(false))
     );

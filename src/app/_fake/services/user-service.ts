@@ -61,11 +61,17 @@ export class UserService {
           })
         );
       }
-    getUser(id: number): Observable<IUserModel> {
-        const url = `${this.apiUrl}/${id}`;
-        return this.http.get<IUserModel>(url);
-    }
-
+      getUser(id: number): Observable<IUserModel> {
+        const url = `${this.apiUrl}/userbyid/${id}`;
+        const lsValue = localStorage.getItem(this.authLocalStorageToken);
+        const authData = JSON.parse(lsValue!);
+        console.log("getuser",authData)
+        const headers = new HttpHeaders({
+          'Authorization': 'Bearer ' + authData.authToken
+        });
+      console.log("getuser",headers)
+        return this.http.get<IUserModel>(url, { headers });
+      }
     createUser(user: IUserModel): Observable<IUserModel> {
         return this.http.post<IUserModel>(this.apiUrl, user);
     }

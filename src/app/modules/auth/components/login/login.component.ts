@@ -13,6 +13,9 @@ import { ActivatedRoute, Router } from '@angular/router';
     standalone: false
 })
 export class LoginComponent implements OnInit, OnDestroy {
+  errorMessage: string = ''; // Declare the errorMessage property here
+
+
   // KeenThemes mock, change it to:
   defaultAuth: any = {
     email: 'skanderbey2040@gmail.com',
@@ -75,18 +78,35 @@ export class LoginComponent implements OnInit, OnDestroy {
 
   submit() {
     this.hasError = false;
+    this.errorMessage = ''; // Clear any previous error message
+  
     const loginSubscr = this.authService
       .login(this.f.email.value, this.f.password.value)
       .pipe(first())
-      .subscribe((user: UserModel | undefined) => {
-        if (user) {
-          this.router.navigate([this.returnUrl]);
-        } else {
+      .subscribe({
+        next: (user: UserModel | undefined) => {
+          if (user) {
+            this.router.navigate([this.returnUrl]);
+          } else {
+            this.hasError = true;
+            this.errorMessage = 'Login failed. Please check your credentials.';
+          }
+        },
+        error: (err) => {
+          console.error('Error during login:', err);
           this.hasError = true;
+          // If the error is a 403 (blocked account), display a custom message
+          if (err.status === 403) {
+            this.errorMessage = err?.error?.message || 'Your account is blocked. Please contact the administrator.';
+          } else {
+            this.errorMessage = err?.error?.message || 'Les informations de connexion sont incorrectes';
+          }
         }
       });
     this.unsubscribe.push(loginSubscr);
   }
+  
+  
 
   ngOnDestroy() {
     this.unsubscribe.forEach((sb) => sb.unsubscribe());

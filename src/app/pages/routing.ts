@@ -47,6 +47,10 @@ const Routing: Routes = [
     loadChildren: () => import('./permission/permission.module').then((m) => m.PermissionModule),
   },
   {
+    path: 'apps/profiles',
+    loadChildren: () => import('./profile/profile.module').then((m) => m.ProfileModule),
+  },
+  {
     path: '',
     redirectTo: '/dashboard',
     pathMatch: 'full',

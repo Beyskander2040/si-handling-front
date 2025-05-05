@@ -28,6 +28,8 @@ export class CrudComponent implements OnInit, AfterViewInit, OnDestroy {
   @Output() deleteEvent = new EventEmitter<number>();
   @Output() editEvent = new EventEmitter<number>();
   @Output() createEvent = new EventEmitter<boolean>();
+  @Output() blockEvent = new EventEmitter<number>();
+
 
   dtOptions: Config = {};
 
@@ -93,6 +95,12 @@ export class CrudComponent implements OnInit, AfterViewInit, OnDestroy {
             </i>
           </button>`;
 
+          const blockButton = `
+          <button class="btn btn-icon btn-active-light-primary w-30px h-30px" data-action="block" data-id="${full.id}">
+            <i class="ki-duotone ki-lock fs-3"><span class="path1"></span><span class="path2"></span></i>
+          </button>`;
+       
+
         const buttons = [];
 
         if (this.editEvent.observed) {
@@ -102,6 +110,11 @@ export class CrudComponent implements OnInit, AfterViewInit, OnDestroy {
         if (this.deleteEvent.observed) {
           buttons.push(deleteButton);
         }
+
+    
+        if (this.blockEvent.observed) {
+         buttons.push(blockButton);  // Add block button to the array
+       } 
 
         return buttons.join('');
       },
@@ -141,6 +154,9 @@ export class CrudComponent implements OnInit, AfterViewInit, OnDestroy {
               }
             });
             break;
+              case 'block':
+          this.blockEvent.emit(id);  // Emit event for blocking user
+          break;
         }
       }
     });

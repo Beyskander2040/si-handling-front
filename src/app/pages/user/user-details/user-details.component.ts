@@ -1,6 +1,7 @@
 import { AfterViewInit, ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { IUserModel, UserService } from 'src/app/_fake/services/user-service';
+import { UserServiceTest } from '../services/user-service-test';
 
 @Component({
     selector: 'app-user-details',
@@ -15,7 +16,7 @@ export class UserDetailsComponent implements OnInit, AfterViewInit {
   user: IUserModel = { id: 0, name: '', email: '', };
 
   constructor(
-    private userService: UserService,
+    private userService: UserServiceTest,
     private route: ActivatedRoute,
     private changeDetectorRef: ChangeDetectorRef
   ) { }
