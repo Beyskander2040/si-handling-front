@@ -10,6 +10,7 @@ import { LogoutComponent } from './components/logout/logout.component';
 import { AuthComponent } from './auth.component';
 import { TranslationModule } from '../i18n/translation.module';
 import { ResetPasswordComponent } from './components/reset-password/reset-password.component';
+import { VerifyOtpComponent } from './components/verify-otp/verify-otp.component';
 
 @NgModule({
   declarations: [
@@ -19,6 +20,7 @@ import { ResetPasswordComponent } from './components/reset-password/reset-passwo
     LogoutComponent,
     AuthComponent,
     ResetPasswordComponent,
+    VerifyOtpComponent
   ],
   imports: [
     CommonModule,

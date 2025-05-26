@@ -30,12 +30,12 @@
   <div class="card-body pt-0">
     <app-crud [datatableConfig]="datatableConfig" route="/apps/users"      
  
-    (blockEvent)="block($event)"  (deleteEvent)="delete($event)" (editEvent)="edit($event)" (createEvent)="create()" [reload]="reloadEvent" [modal]="formModal"></app-crud>
+      (deleteEvent)="delete($event)" (editEvent)="edit($event)" (createEvent)="create()" [reload]="reloadEvent" [modal]="formModal"></app-crud>
   </div>
 </div>
 
 <swal #noticeSwal [swalOptions]="swalOptions">
-</swal>
+</swal> 
 
 <ng-template #formModal let-modal>
   <form #myForm="ngForm" (ngSubmit)="onSubmit($event, myForm)">
@@ -147,29 +147,32 @@
     <div *ngIf="userModel.password !== userModel.repeatPassword">Passwords do not match</div>
   </div>
 </div>
+<div class="fv-row mb-7">
+  <label class="required fw-semibold fs-6 mb-2">Profile</label>
+  <select
+    class="form-select form-select-solid"
+    name="profile"
+    [(ngModel)]="userModel.profile"
+    #profile="ngModel"
+    required
+  >
+    <option [ngValue]="null">Select a profile</option>
+    <option
+      *ngFor="let p of profiles"
+      [ngValue]="p"
+    >
+      {{ p.nom }} 
+    </option>
+  </select>
+  <div
+    *ngIf="myForm.submitted && profile.invalid"
+    class="invalid-feedback">
+    Profile is required
+  </div>
+</div>
 
 
-          <div class="mb-7">
-            <label class="required fw-semibold fs-6 mb-5">Role</label>
 
-            <div *ngFor="let role of (roles$ | async)?.data; let last = last">
-              <div class="d-flex fv-row">
-                <div class="form-check form-check-custom form-check-solid">
-                  <input class="form-check-input me-3" id="kt_modal_update_role_option_{{ role.id }}" name="role" #role="ngModel" [(ngModel)]="userModel.role" type="radio" [value]="role.name" [checked]="last" />
-                  <label class="form-check-label" for="kt_modal_update_role_option_{{ role.id }}">
-                    <div class="fw-bold text-gray-800">
-                      {{ role.name | titlecase }}
-                    </div>
-                    <div class="text-gray-600">
-                      {{ role.name }}
-                    </div>
-                  </label>
-                </div>
-              </div>
-              <div *ngIf="!last" class="separator separator-dashed my-5"></div>
-            </div>
-
-          </div>
 
         </div>
         <!--end::User form-->

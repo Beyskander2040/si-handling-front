@@ -1,10 +1,12 @@
   import { Injectable } from '@angular/core';
-import { catchError, Observable, throwError } from 'rxjs';
+import { BehaviorSubject, catchError, finalize, map, Observable, of, Subscription, switchMap, tap, throwError } from 'rxjs';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { UserModel } from '../../models/user.model';
 import { environment } from '../../../../../environments/environment';
 import { AuthModel } from '../../models/auth.model';
 import jwt_decode from 'jwt-decode';
+import { AuthService } from '../auth.service';
+import { Router } from '@angular/router';
 
 const API_USERS_URL = `${environment.apiUrl}`;  
 export type UserType = UserModel | undefined;
@@ -14,7 +16,72 @@ export type UserType = UserModel | undefined;
   providedIn: 'root',
 })
 export class AuthHTTPService {
-  constructor(private http: HttpClient) {}
+
+
+private pendingEmail: string = '';
+private pendingPassword: string = '';
+//    currentUser$: Observable<UserType>;
+//    isLoading$: Observable<boolean>;
+//    currentUserSubject: BehaviorSubject<UserType>;
+//    isLoadingSubject: BehaviorSubject<boolean>;
+//  private unsubscribe: Subscription[] = [];
+  private authLocalStorageToken = `${environment.appVersion}-${environment.USERDATA_KEY}`;
+
+  // get currentUserValue(): UserType {
+  //   return this.currentUserSubject.value;
+  // }
+  // set currentUserValue(user: UserType) {
+  //   this.currentUserSubject.next(user);
+  // }
+  constructor(private http: HttpClient, private router: Router) {    
+//  this.isLoadingSubject = new BehaviorSubject<boolean>(false);
+//     this.currentUserSubject = new BehaviorSubject<UserType>(undefined);
+//     this.currentUser$ = this.currentUserSubject.asObservable();
+//     this.isLoading$ = this.isLoadingSubject.asObservable();
+//      const subscr = this.getUserByToken1().subscribe();
+//      this.unsubscribe.push(subscr);    
+//      const auth = this.getAuthFromLocalStorage();
+//   if (auth && auth.authToken) {
+//   this.getUserByToken(auth.authToken).subscribe((user) => {
+//     if (user) {
+//       this.currentUserSubject.next(user);
+//     }
+//   });
+//   }
+}
+  
+
+
+// Inside AuthHTTPService
+
+  private setAuthFromLocalStorage(auth: AuthModel): boolean {
+    // store auth authToken/refreshToken/epiresIn in local storage to keep user logged in between page refreshes
+    if (auth && auth.authToken) {
+      localStorage.setItem(this.authLocalStorageToken, JSON.stringify(auth));
+      return true;
+    }
+    return false;
+  }
+
+
+
+
+ private getAuthFromLocalStorage(): AuthModel | undefined {
+    try {
+      const lsValue = localStorage.getItem(this.authLocalStorageToken);
+      if (!lsValue) {
+        return undefined;
+      }
+
+      const authData = JSON.parse(lsValue);
+      return authData;
+    } catch (error) {
+      console.error(error);
+      return undefined;
+    }
+  }
+
+
 
   login(email: string, password: string): Observable<any> {
     return this.http.post<AuthModel>(`${API_USERS_URL}/auth/login`, {
@@ -56,4 +123,6 @@ resetPassword(token: string, newPassword: string): Observable<any> {
       headers: httpHeaders,
     });
   }
+ 
+
 }

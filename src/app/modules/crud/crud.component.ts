@@ -95,10 +95,10 @@ export class CrudComponent implements OnInit, AfterViewInit, OnDestroy {
             </i>
           </button>`;
 
-          const blockButton = `
-          <button class="btn btn-icon btn-active-light-primary w-30px h-30px" data-action="block" data-id="${full.id}">
-            <i class="ki-duotone ki-lock fs-3"><span class="path1"></span><span class="path2"></span></i>
-          </button>`;
+          // const blockButton = `
+          // <button class="btn btn-icon btn-active-light-primary w-30px h-30px" data-action="block" data-id="${full.id}">
+          //   <i class="ki-duotone ki-lock fs-3"><span class="path1"></span><span class="path2"></span></i>
+          // </button>`;
        
 
         const buttons = [];
@@ -112,9 +112,9 @@ export class CrudComponent implements OnInit, AfterViewInit, OnDestroy {
         }
 
     
-        if (this.blockEvent.observed) {
-         buttons.push(blockButton);  // Add block button to the array
-       } 
+      //   if (this.blockEvent.observed) {
+      //    buttons.push(blockButton);  // Add block button to the array
+      //  } 
 
         return buttons.join('');
       },

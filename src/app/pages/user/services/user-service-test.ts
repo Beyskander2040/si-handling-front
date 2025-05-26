@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { catchError, Observable, tap, throwError } from 'rxjs';
 import { environment } from 'src/environments/environment';
+import { IProfile } from '../../profile/services/profile-service';
 
 export interface DataTablesResponse {
     draw?: number;
@@ -23,7 +24,7 @@ export interface IUserModel {
     updated_at?: string;
     password?: string;
     repeatPassword?: string;
-
+    profile: IProfile | null;
     // roles?: IRoleModel[];
     role?: string;
 }
@@ -195,16 +196,22 @@ export class UserServiceTest {
     const url = `${this.apiUrl}/block/${id}`;
     return this.http.put(url, {}, { headers, withCredentials: true });
   }
-  toggleBlockUser(id: number) {
-    const lsValue = localStorage.getItem(this.authLocalStorageToken);
-    const authData = lsValue ? JSON.parse(lsValue) : null;
-  
-    if (!authData?.authToken) {
-      throw new Error('Authentication token is missing');
-    }
-    const headers = new HttpHeaders({
-      'Authorization': `Bearer ${authData.authToken}`
-    });
-    return this.http.put(`${this.apiUrl}/${id}/toggle-block`, { headers, withCredentials: true });
+
+toggleBlockUser(id: number): Observable<any> {
+  const lsValue = localStorage.getItem(this.authLocalStorageToken);
+  const authData = lsValue ? JSON.parse(lsValue) : null;
+
+  if (!authData?.authToken) {
+    throw new Error('Authentication token is missing');
   }
+
+  const headers = new HttpHeaders({
+    'Authorization': `Bearer ${authData.authToken}`
+  });
+
+  const url = `${this.apiUrl}/${id}/toggle-block`;
+
+  return this.http.put(url, {}, { headers, withCredentials: true });
+}
+
 }

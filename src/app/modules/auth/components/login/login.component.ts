@@ -5,6 +5,7 @@ import { first } from 'rxjs/operators';
 import { UserModel } from '../../models/user.model';
 import { AuthService } from '../../services/auth.service';
 import { ActivatedRoute, Router } from '@angular/router';
+import { AuthHTTPService } from '../../services/auth-http';
 
 @Component({
     selector: 'app-login',
@@ -19,7 +20,7 @@ export class LoginComponent implements OnInit, OnDestroy {
   // KeenThemes mock, change it to:
   defaultAuth: any = {
     email: 'skanderbey2040@gmail.com',
-    password: '',
+    password: 'skanderskander',
   };
   loginForm: FormGroup;
   hasError: boolean;
@@ -32,6 +33,8 @@ export class LoginComponent implements OnInit, OnDestroy {
   constructor(
     private fb: FormBuilder,
     private authService: AuthService,
+        private authService1: AuthHTTPService,
+
     private route: ActivatedRoute,
     private router: Router
   ) {
@@ -76,36 +79,32 @@ export class LoginComponent implements OnInit, OnDestroy {
     });
   }
 
-  submit() {
-    this.hasError = false;
-    this.errorMessage = ''; // Clear any previous error message
-  
-    const loginSubscr = this.authService
-      .login(this.f.email.value, this.f.password.value)
-      .pipe(first())
-      .subscribe({
-        next: (user: UserModel | undefined) => {
-          if (user) {
-            this.router.navigate([this.returnUrl]);
-          } else {
-            this.hasError = true;
-            this.errorMessage = 'Login failed. Please check your credentials.';
-          }
-        },
-        error: (err) => {
-          console.error('Error during login:', err);
-          this.hasError = true;
-          // If the error is a 403 (blocked account), display a custom message
-          if (err.status === 403) {
-            this.errorMessage = err?.error?.message || 'Your account is blocked. Please contact the administrator.';
-          } else {
-            this.errorMessage = err?.error?.message || 'Les informations de connexion sont incorrectes';
-          }
-        }
-      });
-    this.unsubscribe.push(loginSubscr);
-  }
-  
+ submit() {
+  this.hasError = false;
+  this.errorMessage = '';
+
+  const email = this.f.email.value;
+  const password = this.f.password.value;
+
+  const loginSubscr = this.authService.login(email, password).pipe(first()).subscribe({
+    next: (user) => {
+      if (user) {
+        this.router.navigate([this.returnUrl]);
+      } else {
+        // No user object means OTP sent
+        this.router.navigate(['/auth/verify-otp']);
+      }
+    },
+    error: (err) => {
+      console.error('Login error:', err);
+      this.hasError = true;
+      this.errorMessage = err?.error?.message || 'Login failed.';
+    }
+  });
+
+  this.unsubscribe.push(loginSubscr);
+}
+
   
 
   ngOnDestroy() {

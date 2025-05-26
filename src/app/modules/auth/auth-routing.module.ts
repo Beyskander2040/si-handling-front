@@ -6,6 +6,7 @@ import { RegistrationComponent } from './components/registration/registration.co
 import { ForgotPasswordComponent } from './components/forgot-password/forgot-password.component';
 import { LogoutComponent } from './components/logout/logout.component';
 import { ResetPasswordComponent } from './components/reset-password/reset-password.component';
+import { VerifyOtpComponent } from './components/verify-otp/verify-otp.component';
 
 const routes: Routes = [
   {
@@ -16,6 +17,10 @@ const routes: Routes = [
         path: '',
         redirectTo: 'login',
         pathMatch: 'full',
+      },
+      {
+       path: 'verify-otp',
+       component: VerifyOtpComponent
       },
       { 
         path: 'reset-password', 

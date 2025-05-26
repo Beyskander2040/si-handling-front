@@ -1,14 +1,15 @@
 import { Injectable, OnDestroy } from '@angular/core';
 import { Observable, BehaviorSubject, of, Subscription, throwError } from 'rxjs';
-import { map, catchError, switchMap, finalize } from 'rxjs/operators';
+import { map, catchError, switchMap, finalize, tap } from 'rxjs/operators';
 import { UserModel } from '../models/user.model';
 import { AuthModel } from '../models/auth.model';
 import { environment } from 'src/environments/environment';
 import { Router } from '@angular/router';
 import { AuthHTTPService } from './auth-http';
+import { HttpClient } from '@angular/common/http';
 
+const API_USERS_URL = `${environment.apiUrl}`;  
 export type UserType = UserModel | undefined;
-
 @Injectable({
   providedIn: 'root',
 })
@@ -35,7 +36,8 @@ export class AuthService implements OnDestroy {
 
   constructor(
     private authHttpService: AuthHTTPService,
-    private router: Router
+    private router: Router,
+    private http: HttpClient
   ) {
     this.isLoadingSubject = new BehaviorSubject<boolean>(false);
     this.currentUserSubject = new BehaviorSubject<UserType>(undefined);
@@ -44,19 +46,70 @@ export class AuthService implements OnDestroy {
      const subscr = this.getUserByToken().subscribe();
      this.unsubscribe.push(subscr);
   }
-
-  login(email: string, password: string): Observable<UserType> {
-    this.isLoadingSubject.next(true);
-    return this.authHttpService.login(email, password).pipe(
-      map((auth: AuthModel) => this.setAuthFromLocalStorage(auth)),
-      switchMap(() => this.getUserByToken()),
-      catchError((err) => {
-        this.errorMessage = err?.error?.message || 'Une erreur est survenue';
-        return throwError(() => err);
+  private pendingEmail: string = '';
+private pendingPassword: string = '';
+  verifyOtp(otp: string): Observable<any> {
+    return this.http.post(`${API_USERS_URL}/auth/verify-otp`, {
+      email: this.pendingEmail,
+      password: this.pendingPassword,
+      otp: otp
+    }).pipe(
+      tap((res: any) => {
+        if (res.authToken) {
+          this.setAuthFromLocalStorage(res);
+        }
       }),
-      finalize(() => this.isLoadingSubject.next(false))
+      switchMap((res: any) => {
+        return this.getUserByToken().pipe(
+          tap(user => {
+            this.currentUserSubject.next(user);
+          }),
+          map(() => true) // return success
+        );
+      }),
+      // tap(() => {
+      //   this.router.navigate(['/dashboard']); //navigate once
+      // }),
+      catchError(err => {
+        console.error('OTP verification failed:', err);
+        return throwError(() => err);
+      })
     );
   }
+setPendingLogin(email: string, password: string) {
+  this.pendingEmail = email;
+  this.pendingPassword = password;
+}
+ login(email: string, password: string): Observable<any> {
+  this.isLoadingSubject.next(true);
+  return this.authHttpService.login(email, password).pipe(
+    tap((res) => {
+      if (!res.authToken) {
+        // OTP required
+        this.setPendingLogin(email, password);
+      } else {
+        // Auth already successful (optional fallback)
+        //  this.authHttpService.currentUserValue;
+      }
+    }),
+    switchMap((res) => {
+      // Only fetch user if token exists
+      if (res.authToken) {
+            console.log('aaa',res.authToken)
+
+        return this.getUserByToken();
+      } else {
+        return of(null); 
+      }
+    }),
+    catchError((err) => {
+      this.errorMessage = err?.error?.message || 'Une erreur est survenue';
+      return throwError(() => err);
+    }),
+    finalize(() => this.isLoadingSubject.next(false))
+  );
+}
+
   logout() {
     localStorage.removeItem(this.authLocalStorageToken);
     this.router.navigate(['/auth/login'], {

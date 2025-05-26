@@ -57,27 +57,60 @@
               <label class="required fw-semibold fs-6 mb-2">Name</label>
               <!--end::Label-->
               <!--begin::Input-->
-              <input type="text" class="form-control form-control-solid" name="name" [(ngModel)]="profileModel.codeProfil" #name="ngModel" required minlength="4" />
+              <input type="text" class="form-control form-control-solid" name="name" [(ngModel)]="profileModel.nom" #name="ngModel" required minlength="4" />
               <div *ngIf="myForm.submitted && myForm.invalid" class="fv-plugins-message-container fv-plugins-message-container--enabled invalid-feedback">
                 <div *ngIf="name.errors?.['required']">Profile name is required</div>
                 <div *ngIf="name.errors?.['minlength']">Profile name must be at least 4 characters long</div>
               </div>
               <!--end::Input-->
+                 <!--begin::Label-->
+                 <label class="required fw-semibold fs-6 mb-2">codeProfil</label>
+                 <!--end::Label-->
+                 <!--begin::Input-->
+                 <input type="text" class="form-control form-control-solid" name="codeProfil" [(ngModel)]="profileModel.codeProfil" #name="ngModel"  />
+                 <!--end::Input-->
             </div>
             <!--end::Input group-->
-
-            <!--begin::Roles group-->
-            <!-- <div class="fv-row mb-7">
-              <label class="fw-semibold fs-6 mb-2">Assigned Roles</label>
-              <div *ngFor="let role of profileModel.roles; let i = index" class="form-check">
-                <input class="form-check-input" type="checkbox" id="role{{i}}" [(ngModel)]="role.selected" name="roles" />
-                <label class="form-check-label" for="role{{i}}">
-                  {{ role.name }}
-                </label>
+            <div class="fv-row mb-7">
+                <label class="required fw-semibold fs-6 mb-2">État</label>
+                <select
+                  class="form-select form-select-solid"
+                  name="etat"
+                  [(ngModel)]="profileModel.etat"
+                  #etat="ngModel"
+                  required
+                >
+                  <option value="">-- Select état --</option>
+                  <option value="ACTIF">ACTIF</option>
+                  <option value="INACTIF">INACTIF</option>
+                </select>
+                <div *ngIf="myForm.submitted && etat.invalid" class="invalid-feedback">
+                  État is required
+                </div>
               </div>
-            </div> -->
-            <!--end::Roles group-->
-          </div>
+
+              <div class="fv-row mb-7">
+                <label class="required fw-semibold fs-6 mb-2">Roles</label>
+                <select
+                  class="form-select form-select-solid"
+                  multiple
+                  name="roles"
+                  [(ngModel)]="profileModel.roleCodes"
+                  #roles="ngModel"
+                  required
+                >
+                  <option *ngFor="let role of rolesList" [ngValue]="role">
+                    {{ role.libelle }}
+                  </option>
+                </select>
+                <div
+                  *ngIf="myForm.submitted && roles.invalid"
+                  class="invalid-feedback">
+                  At least one role is required
+                </div>
+            </div>
+        </div>
+              
           <!--end::User form-->
         </div>
       </div>

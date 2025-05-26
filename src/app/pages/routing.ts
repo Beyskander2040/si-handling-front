@@ -51,6 +51,10 @@ const Routing: Routes = [
     loadChildren: () => import('./profile/profile.module').then((m) => m.ProfileModule),
   },
   {
+    path: 'apps/companies',
+    loadChildren: () => import('./compagnies/compagnies.module').then((m) => m.CompagniesModule),
+  },
+  {
     path: '',
     redirectTo: '/dashboard',
     pathMatch: 'full',

@@ -7,7 +7,7 @@ import moment from 'moment';
 import { Config } from 'datatables.net';
 import { DataTablesResponse, IUserModel, UserServiceTest } from '../services/user-service-test';
 import { RoleService } from 'src/app/_fake/services/role.service';
-import { ProfileService } from '../../profile/services/profile-service';
+import { IProfile, ProfileService } from '../../profile/services/profile-service';
 
 @Component({
     selector: 'app-user-listing',
@@ -31,7 +31,10 @@ export class UserListingComponent implements OnInit, AfterViewInit, OnDestroy {
 
   // Single model
   aUser: Observable<IUserModel>;
-  userModel: IUserModel = { id: 0, name: '', email: '', role: '',password:'', repeatPassword:'' };
+  userModel: IUserModel = { id: 0, name: '', email: '', role: '',password:'', repeatPassword:'', profile: null,
+  };
+  profiles: IProfile[] = [];
+
 
   @ViewChild('noticeSwal')
   noticeSwal!: SwalComponent;
@@ -41,23 +44,51 @@ export class UserListingComponent implements OnInit, AfterViewInit, OnDestroy {
   roles$: Observable<DataTablesResponse>;
   datatableInstance: any;
 
-  constructor(private apiService: UserServiceTest, private roleService: RoleService, private cdr: ChangeDetectorRef,apiservice1:ProfileService) { }
+  constructor(private apiService1:ProfileService ,private apiService: UserServiceTest, private roleService: RoleService, private cdr: ChangeDetectorRef,apiservice1:ProfileService) { }
 
-  ngAfterViewInit(): void {
-    $('#your-table-id tbody').on('click', 'button[data-action="toggle-block"]', (event) => {
-      const id = $(event.currentTarget).data('id');
-      this.toggleBlock(id);
-    });
-  }
+ngAfterViewInit(): void {
+  this.attachBlockButtonHandler();
+}
+attachBlockButtonHandler(): void {
+  $(document).on('click', '[data-action="toggle-block"]', (event) => {
+    event.preventDefault();
+    console.log('Block/Unblock button clicked');
+
+    const $button = $(event.currentTarget);
+    const id = Number($button.data('id'));
+    const userData = $button.data('user');
+
+    console.log('Extracted ID:', id);
+    console.log('Raw data-user:', userData);
+
+    if (id && userData) {
+      try {
+        const row = JSON.parse(decodeURIComponent(userData));
+        this.toggleBlockWithRow(id, row);
+      } catch (error) {
+        console.error('Failed to parse user data:', error);
+      }
+    } else {
+      console.warn('Missing ID or user data', { id, userData });
+    }
+  });
+}
+
+
 
   ngOnInit(): void {
+    this.apiService1.getAllProfiles().subscribe((data: IProfile[]) => {
+      this.profiles = data;
+    });
     this.datatableConfig = {
       serverSide: true,
       ajax: (dataTablesParameters: any, callback) => {
         this.apiService.getUsers(dataTablesParameters).subscribe(resp => {
           callback(resp);
         });
+        
       },
+      
       columns: [
         {
           title: 'Name', data: 'firstname', render: function (data, type, full) {
@@ -90,15 +121,6 @@ export class UserListingComponent implements OnInit, AfterViewInit, OnDestroy {
             `;
           }
         },
-        // {
-        //   title: 'Role', data: 'role', render: function (data, type, row) {
-        //     const roleName = row.roles[0]?.name;
-        //     return roleName || '';
-        //   },
-        //   orderData: [1],
-        //   orderSequence: ['asc', 'desc'],
-        //   type: 'string',
-        // },
         {
           title: 'Last Login', data: 'updatedAt', render: (data, type, full) => {
             const date = data || full.created_at;
@@ -112,24 +134,55 @@ export class UserListingComponent implements OnInit, AfterViewInit, OnDestroy {
           }
         },
         {
-          title: 'Blocked',
-          data: 'blocked',
+          title: 'Profile Name',
+          data: 'profile.nom',
           render: function (data, type, full) {
-            const statusBadge = data
-              ? '<span class="badge badge-danger">Yes</span>'
-              : '<span class="badge badge-success">No</span>';
-        
-            const actionLabel = data ? 'Deblock' : 'Block';
-            const actionClass = data ? 'btn-success' : 'btn-danger';
-        
-            return `
-              ${statusBadge}
-              <button class="btn btn-sm ${actionClass} ms-2" data-action="toggle-block" data-id="${full.id}">
-                ${actionLabel}
-              </button>
-            `;
+            return data ? data : 'No profile asseigned to this user';
           }
-        }
+        },
+        {
+          title: 'Profile Status',
+          data: null,
+          render: function (data, type, full) {
+            const etat = full.profile?.etat;
+            if (!etat) {
+              return 'No profile assigned to this user';
+            }
+        
+            const status = etat.toUpperCase();
+            const badgeClass = status === 'ACTIF' ? 'bg-success' : 'bg-danger';
+        
+            return `<span class="badge ${badgeClass}">${status}</span>`;
+          }
+        },
+          {
+            title: 'Blocked',
+  data: 'blocked',
+         
+render: function (data, type, full) {
+  const statusBadge = data
+    ? '<span class="badge badge-danger">Yes</span>'
+    : '<span class="badge badge-success">No</span>';
+
+  const actionLabel = data ? 'Deblock' : 'Block';
+  const actionClass = data ? 'btn-success' : 'btn-danger';
+
+  // Safely encode row data
+  const userData = encodeURIComponent(JSON.stringify(full));
+
+  return `
+    ${statusBadge}
+    <button class="btn btn-sm ${actionClass} ms-2" 
+            data-action="toggle-block" 
+            data-id="${full.id}"
+            data-user="${userData}">
+      ${actionLabel}
+    </button>
+  `;
+}
+          }
+
+
       ],
       createdRow: function (row, data, dataIndex) {
         $('td:eq(0)', row).addClass('d-flex align-items-center');
@@ -138,6 +191,8 @@ export class UserListingComponent implements OnInit, AfterViewInit, OnDestroy {
 
     this.roles$ = this.roleService.getRoles();
   }
+
+  
   delete(id: number) {
     console.log(`Attempting to delete user with ID: ${id}`);
   
@@ -150,6 +205,7 @@ export class UserListingComponent implements OnInit, AfterViewInit, OnDestroy {
         console.error(`Failed to delete user with ID ${id}. Error:`, err);
       }
     });
+   
   }
   
 
@@ -161,7 +217,8 @@ export class UserListingComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   create() {
-    this.userModel = { id: 0, name: '', email: '', };
+    this.userModel = { id: 0, name: '', email: '',    profile: null
+    };
   }
 
   onSubmit(event: Event, myForm: NgForm) {
@@ -211,6 +268,7 @@ export class UserListingComponent implements OnInit, AfterViewInit, OnDestroy {
         complete: completeFn,
       });
     };
+
 
     const createFn = () => {
       // this.userModel.password = 'test123';
@@ -280,7 +338,7 @@ export class UserListingComponent implements OnInit, AfterViewInit, OnDestroy {
   block(id: number) {
     console.log(`Attempting to block user with ID: ${id}`);
   
-    this.apiService.blockUser(id).subscribe({
+    this.apiService.toggleBlockUser(id).subscribe({
       next: () => {
         console.log(`User with ID ${id} blocked successfully.`);
         this.showAlert({
@@ -310,33 +368,23 @@ export class UserListingComponent implements OnInit, AfterViewInit, OnDestroy {
       }
     });
   }
-  toggleBlock(id: number) {
-    this.apiService.toggleBlockUser(id).subscribe({
-      next: () => {
-        this.showAlert({
-          icon: 'success',
-          title: 'Success!',
-          text: 'User status updated successfully!',
-        });
-        const index = this.datatableInstance.rows().indexes().toArray().find((i: number) => {
-          return this.datatableInstance.row(i).data().id === id;
-        });
-  
-        if (index !== undefined) {
-          const data = this.datatableInstance.row(index).data();
-          data.blocked = !data.blocked;
-          this.datatableInstance.row(index).data(data).invalidate().draw(false);
-        }
-      },
-      error: (error) => {
-        this.showAlert({
-          icon: 'error',
-          title: 'Error!',
-          text: this.extractText(error.error),
-        });
-      }
-    });
-  }
+ toggleBlockWithRow(id: number, row: IUserModel) {
+  this.apiService.toggleBlockUser(id).subscribe({
+    next: () => {
+      console.log(`User with ID ${id} block/unblock toggled.`);
+      this.showAlert({
+        icon: 'success',
+        title: 'Success!',
+        text: 'User block status changed!'
+      });
+      this.reloadEvent.emit(true);
+    },
+    error: (err) => {
+      console.error(`Error toggling block for ID ${id}`, err);
+    }
+  });
+}
+
   
   
 }
