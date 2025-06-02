@@ -20,9 +20,21 @@ export class ProfileListingComponent implements OnInit, AfterViewInit, OnDestroy
 
 
 
-delete($event: number) {
-throw new Error('Method not implemented.');
-}
+  delete(id: number) {
+    console.log(`Attempting to delete user with ID: ${id}`);
+  
+    this.profileService.deleteUser(id).subscribe({
+      next: () => {
+        console.log(`profile with ID ${id} deleted successfully.`);
+        this.reloadEvent.emit(true);
+      },
+      error: (err) => {
+        console.error(`Failed to profile user with ID ${id}. Error:`, err);
+      }
+    });
+   
+  }
+  
 
   @ViewChild('noticeSwal') noticeSwal!: SwalComponent;
 

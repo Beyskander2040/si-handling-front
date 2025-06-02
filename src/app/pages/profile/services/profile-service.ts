@@ -161,6 +161,25 @@ export class ProfileService{
         })
       );
     }
+
+
+     deleteUser(id: number): Observable<void> {
+      const url = `${this.baseUrl}/DeleteProfile/${id}`;
+      const lsValue = localStorage.getItem(this.authLocalStorageToken);
+      const authData = lsValue ? JSON.parse(lsValue) : null;
+    
+      if (!authData?.authToken) {
+        // console.error('[updateUser] No auth token found in localStorage');
+        throw new Error('Authentication token is missing');
+      }
+
+      const headers = new HttpHeaders({
+        Authorization: `Bearer ${authData.authToken}`,
+      });
+  
+      return this.http.delete<void>(url, { headers, withCredentials: true });
+  }
+
       }
 
 

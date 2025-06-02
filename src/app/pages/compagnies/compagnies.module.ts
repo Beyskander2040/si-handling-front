@@ -8,10 +8,11 @@ import { NgbNavModule, NgbDropdownModule, NgbCollapseModule, NgbTooltipModule } 
 import { SweetAlert2Module } from '@sweetalert2/ngx-sweetalert2';
 import { CrudModule } from 'src/app/modules/crud/crud.module';
 import { SharedModule } from 'src/app/_metronic/shared/shared.module';
+import { CompagnieDetailsComponent } from './compagnie-details/compagnie-details.component';
 
 
 @NgModule({
-  declarations: [CompagniesListingComponent,],
+  declarations: [CompagniesListingComponent,CompagnieDetailsComponent],
   imports: [
     CommonModule,
     FormsModule,
@@ -21,10 +22,10 @@ import { SharedModule } from 'src/app/_metronic/shared/shared.module';
         path: '',
         component: CompagniesListingComponent ,
       },
-      // {
-      //   path: ':id',
-      //   component: ProfileDetailsComponent,
-      // },
+      {
+        path: ':id',
+        component: CompagnieDetailsComponent,
+      },
     ]),
     CrudModule,
     SharedModule,
