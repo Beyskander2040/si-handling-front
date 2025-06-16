@@ -1,0 +1,447 @@
+import { AfterViewInit, ChangeDetectorRef, Component, EventEmitter, OnInit, TemplateRef, ViewChild } from '@angular/core';
+import { SwalComponent } from '@sweetalert2/ngx-sweetalert2';
+import { SweetAlertOptions } from 'sweetalert2';
+import { SerieVolDTO, VoltestService } from '../Service/voltest.service';
+import { FormControl, NgForm } from '@angular/forms';
+import { Router, ActivatedRoute } from '@angular/router';
+import { Config } from 'datatables.net';
+import { CompagniesServiceTest } from '../../compagnies/Service/compagnies-service-test';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { AererportservicetestService } from '../../aereport/Service/aererportservicetest.service';
+import { AvionServiceTest } from '../../type-avion/Service/avion-service-test';
+
+@Component({
+  selector: 'app-serie-vols-listing',
+  templateUrl: './serie-vols-listing.component.html',
+  styleUrls: ['./serie-vols-listing.component.scss'],
+  standalone: false
+})
+
+export class SerieVolsListingComponent implements   OnInit, AfterViewInit {
+  joursMap: { [key: string]: number } = {
+  LUNDI: 1,
+  MARDI: 2,
+  MERCREDI: 3,
+  JEUDI: 4,
+  VENDREDI: 5,
+  SAMEDI: 6,
+  DIMANCHE: 7
+};
+formatHeure(heure: string): string {
+  // Si l'heure est déjà au format hh:mm:ss, on ne fait rien
+  if (heure.match(/^\d{2}:\d{2}:\d{2}$/)) return heure;
+
+  // Si l'heure est au format hh:mm, on ajoute :00
+  if (heure.match(/^\d{2}:\d{2}$/)) return `${heure}:00`;
+
+  // Sinon, retourne l'heure telle quelle
+  return heure;
+}
+
+
+onSerieVolSubmit(event: Event, form: NgForm) {
+  event.preventDefault();
+
+  if (form.invalid) {
+    this.showErrorAlert('Veuillez remplir tous les champs obligatoires');
+    return;
+  }
+
+  this.isLoading = true;
+
+  // Conversion des jours texte => entiers
+  const joursSemaineConverted = this.iserieVol.joursSemaine.map(
+    (jour: string) => this.joursMap[jour.toUpperCase()]
+  );
+
+  const requestPayload = {
+    id: this.iserieVol.id,
+    codeVol: this.iserieVol.codeVol,
+    compagnieId: this.iserieVol.compagnie.id,
+    aeroportDepartId: this.iserieVol.aeroportDepart?.id ?? null,
+    aeroportArriveeId: this.iserieVol.aeroportArrivee?.id ?? null,
+    typeAvionId: this.iserieVol.avion?.id ?? null,
+    joursSemaine: joursSemaineConverted,
+    dateDebut: this.iserieVol.dateDebut,
+    dateFin: this.iserieVol.dateFin,
+   heureDepart: this.formatHeure(this.iserieVol.heureDepart),
+  heureArrivee: this.formatHeure(this.iserieVol.heureArrivee),
+    commentaires: this.iserieVol.commentaires
+  };
+
+  const isNew = !this.iserieVol.id;
+  const apiCall = isNew 
+    ? this.apiService.addSerieVol(requestPayload)
+    : this.apiService.updateSerieVol(this.iserieVol.id, requestPayload);
+
+  apiCall.subscribe({
+    next: (response) => {
+      this.isLoading = false;
+      this.showSuccessAlert(
+        isNew ? 'Série de vols créée avec succès' : 'Série de vols mise à jour avec succès'
+      );
+      this.reloadEvent.emit(true);
+      this.modalService.dismissAll();
+    },
+    error: (err) => {
+      this.isLoading = false;
+      console.error('Erreur:', err);
+      this.showErrorAlert(
+        this.getErrorMessage(err, isNew)
+      );
+    }
+  });
+}
+private getErrorMessage(err: any, isNew: boolean): string {
+  if (err.status === 500 && err.error.includes('Unrecognized field')) {
+    return "Erreur de format des données envoyées au serveur";
+  }
+  return `Erreur ${isNew ? 'lors de la création' : 'lors de la mise à jour'}: ${err.error?.message || err.message || 'Erreur serveur'}`;
+}
+// Méthodes d'aide pour les alertes
+private showSuccessAlert(message: string) {
+  this.swalOptions = {
+    icon: 'success',
+    title: 'Succès',
+    text: message,
+    timer: 3000
+  };
+  this.noticeSwal.fire();
+}
+private showErrorAlert(message: string) {
+  this.swalOptions = {
+    icon: 'error',
+    title: 'Erreur',
+    text: message
+  };
+  this.noticeSwal.fire();
+}
+delete($event: number) {
+throw new Error('Method not implemented.');
+}
+edit($event: number) {
+throw new Error('Method not implemented.');
+}
+create() {
+    this.iserieVol = {
+    id: 0,
+    codeVol: '',
+compagnie: {
+    id: 0, nom: '', logo: '', codeIata: '', codeIcao: '', pays: '', type: '',adresseOperationnelle: '', statut: '', dateCreationSI: '', remarques: '', contacts: []
+  },  
+  aeroportDepart: { id: 0, nom: '', codeIATA: '', ville: '', pays: '' },
+  aeroportArrivee: { id: 0, nom: '', codeIATA: '', ville: '', pays: '' },
+  avion: { id: 0, codeType: '', constructeur: '', modele: '', capacitePassagers: 0, capaciteFret: 0,distanceMax: 0, vitesseCroisiere: 0, envergure: 0, longueur: 0,certificationIcao: '', moteurType: '', nombreMoteurs: 0, statut: ''
+  },
+    joursSemaine: [],
+    dateDebut: '',
+    dateFin: '',
+    heureDepart: '',
+    heureArrivee: '',
+    statut: '',
+    commentaires: ''
+  };
+    this.modalService.open(this.serieVolModal, {
+    size: 'lg',
+    centered: true,
+    backdrop: 'static'
+  });
+
+}
+async loadFormData() {
+  try {
+    // Charger en parallèle
+    const [compagnies, aeroports, avions] = await Promise.all([
+      this.apiService1.getAllCompagnies().toPromise(),
+      this.apiService2.getAllAeroports().toPromise(),
+      this.apiService3.getAllAvions().toPromise()
+    ]);
+    
+    this.compagnies = compagnies || [];
+    this.aeroports = aeroports || [];
+    this.avions = avions || [];
+  } catch (error) {
+    console.error('Erreur lors du chargement des données:', error);
+    this.compagnies = [];
+    this.aeroports = [];
+    this.avions = [];
+  }
+}
+@ViewChild('serieVolModal') serieVolModal: TemplateRef<any>;
+
+
+   ngOnInit(): void {
+    this.initializeTable();
+      this.loadFormData();
+  }
+  ngAfterViewInit(): void {
+  }
+
+   isCollapsed1 = false;
+  
+    isLoading = false;
+  
+   @ViewChild('noticeSwal')
+  noticeSwal!: SwalComponent;
+  swalOptions: SweetAlertOptions = {};
+
+  // serievols:SerieVolDTO = [];
+
+  searchControl = new FormControl('');
+
+    constructor(private apiService3:AvionServiceTest,private apiService2:AererportservicetestService,private apiService1: CompagniesServiceTest,private apiService:VoltestService,private cdr: ChangeDetectorRef,private router: Router, private route: ActivatedRoute,private modalService: NgbModal){}
+    datatableConfig: Config = {};
+         reloadEvent: EventEmitter<boolean> = new EventEmitter();
+iserieVol: SerieVolDTO = {
+  id: 0,
+  codeVol: '',
+  compagnie: {
+    id: 0, nom: '', logo: '', codeIata: '', codeIcao: '', pays: '', type: '',adresseOperationnelle: '', statut: '', dateCreationSI: '', remarques: '', contacts: []
+  },
+  aeroportDepart: { id: 0, nom: '', codeIATA: '', ville: '', pays: '' },
+  aeroportArrivee: { id: 0, nom: '', codeIATA: '', ville: '', pays: '' },
+  avion: { id: 0, codeType: '', constructeur: '', modele: '', capacitePassagers: 0, capaciteFret: 0,distanceMax: 0, vitesseCroisiere: 0, envergure: 0, longueur: 0,certificationIcao: '', moteurType: '', nombreMoteurs: 0, statut: ''
+  },
+  joursSemaine: [],
+  dateDebut: '',
+  dateFin: '',
+  heureDepart: '',
+  heureArrivee: '',
+  statut: '',
+  commentaires: ''
+};
+isBasicInfoCollapsed = false;
+  isCapacityCollapsed = false;
+  isPerformanceCollapsed = false;
+  isDimensionsCollapsed = false;
+  isEngineCollapsed = false;
+  isStatusCollapsed = false;
+  isAirportsCollapsed= false;
+  isScheduleCollapsed= false;
+  isAirplaneCollapsed= false;
+  isDaysCollapsed= false;
+  compagnies: any[] = []; 
+  aeroports: any[] = []; 
+  avions: any[] = [];
+  joursSemaine: string[] = ['LUNDI', 'MARDI', 'MERCREDI', 'JEUDI', 'VENDREDI', 'SAMEDI', 'DIMANCHE'];
+        @ViewChild('formModal') formModal: TemplateRef<any>;
+toggleJourSemaine(day: string): void {
+  const index = this.iserieVol.joursSemaine.indexOf(day);
+  if (index === -1) {
+    this.iserieVol.joursSemaine.push(day);
+  } else {
+    this.iserieVol.joursSemaine.splice(index, 1);
+  }
+}
+initializeTable(): void {
+  this.datatableConfig = {
+    serverSide: false,
+    ajax: (dataTablesParameters: any, callback) => {
+      this.apiService.getAllSerieVols().subscribe(resp => {
+        callback({
+          data: resp,
+          recordsTotal: resp.length,
+          recordsFiltered: resp.length
+        });
+      });
+    },
+
+    columns: [
+      { 
+        title: 'Code Vol', 
+        data: 'codeVol',
+        className: 'text-center',
+        render: (data) => `<strong>${data}</strong>`
+      },
+      { 
+        title: 'Compagnie', 
+        data: 'compagnie',
+        className: 'text-center',
+        render: (data: any) => {
+          return `
+            <div class="d-flex align-items-center">
+              <img class="secure-logo" 
+                   data-filename="${data.logo || ''}" 
+                   width="200"  
+                   height="80"
+                   style="object-fit: contain; margin-right: 0.75rem;"/>
+              <span>${data.nom || ''}</span>
+            </div>
+          `;
+        }
+      },
+      { 
+        title: 'Départ', 
+        data: 'aeroportDepart',
+        className: 'text-center',
+        render: (data) => {
+          return `
+            <div>
+              <div class="fw-bold">${data.nom}</div>
+              <div class="text-muted">${data.codeIATA} - ${data.ville}</div>
+            </div>
+          `;
+        }
+      },
+      { 
+        title: 'Arrivée', 
+        data: 'aeroportArrivee',
+        className: 'text-center',
+        render: (data) => {
+          return `
+            <div>
+              <div class="fw-bold">${data.nom}</div>
+              <div class="text-muted">${data.codeIATA} - ${data.ville}</div>
+            </div>
+          `;
+        }
+      },
+      { 
+        title: 'Avion', 
+        data: 'avion',
+        className: 'text-center',
+        render: (data) => {
+          return `
+            <div>
+              <div class="fw-bold">${data.modele}</div>
+              <div class="text-muted">${data.constructeur} (${data.codeType})</div>
+            </div>
+          `;
+        }
+      },
+      { 
+        title: 'Jours', 
+        data: 'joursSemaine',
+        className: 'text-center',
+        render: (data: string[]) => {
+          const dayAbbreviations: {[key: string]: string} = {
+            'LUNDI': 'Lun',
+            'MARDI': 'Mar',
+            'MERCREDI': 'Mer',
+            'JEUDI': 'Jeu',
+            'VENDREDI': 'Ven',
+            'SAMEDI': 'Sam',
+            'DIMANCHE': 'Dim'
+          };
+          
+          return data.map(day => 
+            `<span class="badge badge-light-primary me-1">${dayAbbreviations[day] || day}</span>`
+          ).join('');
+        }
+      },
+      { 
+        title: 'Période', 
+        data: null,
+        className: 'text-center',
+        render: (data, type, row) => {
+          return `
+            <div>
+              <div>${this.formatDate(row.dateDebut)}</div>
+              <div class="text-muted">au</div>
+              <div>${this.formatDate(row.dateFin)}</div>
+            </div>
+          `;
+        }
+      },
+      { 
+        title: 'Horaires', 
+        data: null,
+        className: 'text-center',
+        render: (data, type, row) => {
+          return `
+            <div>
+              <div class="fw-bold">Départ: ${row.heureDepart}</div>
+              <div class="text-muted">Arrivée: ${row.heureArrivee}</div>
+            </div>
+          `;
+        }
+      },
+        { 
+        title: 'Statut',
+        data: 'statut',
+        className: 'text-center',
+        render: (data: any) => {
+          const colors: {[key: string]: string} = {
+            'ACTIF': 'success',
+            'INACTIF': 'danger',
+            'PLANIFIE': 'info',
+            'TERMINE': 'warning'
+          };
+          const texts: {[key: string]: string} = {
+            'ACTIF': 'Actif',
+            'INACTIF': 'Inactif',
+            'PLANIFIE': 'Planifié',
+            'TERMINE': 'Terminé'
+          };
+          const color = colors[data] || 'secondary';
+          const text = texts[data] || data;
+          return `<span class="badge badge-${color} px-3 py-2">${text}</span>`;
+        }
+      },
+           {
+  title: 'Commentaires',
+  data: 'commentaires',
+  className: 'text-left',
+  width: '200px' // Ajuste selon tes besoins
+},
+      
+    ],
+   
+    drawCallback: () => {
+      const loadLogo = (img: HTMLImageElement) => {
+        const filename = img.getAttribute('data-filename');
+        if (!filename) {
+          const compagnieName = img.getAttribute('data-compagnie') || '';
+          const initial = compagnieName.charAt(0).toUpperCase();
+          img.outerHTML = `
+            <div class="w-30px h-30px me-3 bg-light rounded d-flex align-items-center justify-content-center">
+              <span class="fs-5">${initial}</span>
+            </div>
+          `;
+          return;
+        }
+
+        this.apiService1.getLogo(filename).subscribe({
+          next: (blob) => {
+            const objectUrl = URL.createObjectURL(blob);
+            img.onload = () => URL.revokeObjectURL(objectUrl);
+            img.src = objectUrl;
+            img.classList.add('rounded');
+          },
+          error: (err) => {
+            console.error('Logo loading error:', err);
+            const compagnieName = img.getAttribute('data-compagnie') || '';
+            const initial = compagnieName.charAt(0).toUpperCase();
+            img.outerHTML = `
+              <div class="w-30px h-30px me-3 bg-light rounded d-flex align-items-center justify-content-center">
+                <span class="fs-5">${initial}</span>
+              </div>
+            `;
+          }
+        });
+      };
+
+      // Properly typed iteration
+      const logoElements = document.querySelectorAll('img.secure-logo');
+      logoElements.forEach((element: Element) => {
+        loadLogo(element as HTMLImageElement);
+      });
+    }
+  };
+
+
+
+    language: {
+      url: '//cdn.datatables.net/plug-ins/1.10.21/i18n/French.json'
+    }
+  };
+
+
+// Helper function to format dates (add this to your component)
+formatDate(dateString: string): string {
+  if (!dateString) return 'N/A';
+  const date = new Date(dateString);
+  return date.toLocaleDateString('fr-FR');
+}
+
+}

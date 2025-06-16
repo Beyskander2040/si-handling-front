@@ -1,0 +1,20 @@
+/* Add to your component's CSS */
+.card {
+  border: none;
+  box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+}
+
+.card-header {
+  padding: 1rem 1.5rem;
+}
+
+.form-control[readonly] {
+  background-color: transparent;
+  border-color: transparent;
+  padding-left: 0;
+  cursor: default;
+}
+
+.form-control[readonly]:focus {
+  box-shadow: none;
+}

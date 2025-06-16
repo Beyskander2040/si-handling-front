@@ -15,7 +15,7 @@ export interface CompagnieAerienneDTO {
   nom: string;
   logo: string;
   codeIata: string;
-  codeIcao: string;
+  codeIcao: string; 
   pays: string;
   type: string;
   adresseOperationnelle: string;
@@ -30,7 +30,14 @@ export interface ContactCleDTO {
   email: string;
   telephone: string;
 }
-
+export interface ModificationHistorique {
+  id: number;
+  operation: 'CREATE' | 'UPDATE' | 'DELETE';
+  avant: string;
+  apres: string;
+  auteur: string;
+  dateModification: Date; 
+}
 @Injectable({
     providedIn: 'root'
 })
@@ -128,7 +135,7 @@ createCompagnie(compagnie: CompagnieAerienneDTO, logo: File): Observable<Compagn
   );
 }
         
-updateCompagnie(compagnie: CompagnieAerienneDTO, logo: File): Observable<CompagnieAerienneDTO> {
+updateCompagnie(compagnie: CompagnieAerienneDTO, logo: File | string): Observable<CompagnieAerienneDTO> {
   const url = `${this.baseUrl}/create`;
   const lsValue = localStorage.getItem(this.authLocalStorageToken);
   const authData = lsValue ? JSON.parse(lsValue) : null;
@@ -187,11 +194,8 @@ searchCompagnies(filters: any): Observable<CompagnieAerienneDTO[]> {
     })
   );
 }
-
-
-
-     deleteUser(id: number): Observable<void> {
-      const url = `${this.baseUrl}/delete/${id}`;
+     deleteCompagnie(id: number): Observable<void> {
+      const url = `${this.baseUrl}/deleteH/${id}`;
       const lsValue = localStorage.getItem(this.authLocalStorageToken);
       const authData = lsValue ? JSON.parse(lsValue) : null;
     
@@ -206,6 +210,30 @@ searchCompagnies(filters: any): Observable<CompagnieAerienneDTO[]> {
   
       return this.http.delete<void>(url, { headers, withCredentials: true });
   }
+
+getHistoriqueByCompagnieId(compagnieId: number): Observable<ModificationHistorique[]> {
+  const lsValue = localStorage.getItem(this.authLocalStorageToken); // Replace with your token key
+  const authData = lsValue ? JSON.parse(lsValue) : null;
+
+  if (!authData?.authToken) {
+    return throwError(() => new Error('Authentication token is missing'));
+  }
+
+  const headers = new HttpHeaders({
+    Authorization: `Bearer ${authData.authToken}`,
+  });
+
+  return this.http.get<ModificationHistorique[]>(
+    `${this.baseUrl}/${compagnieId}/historique`,
+    { headers, withCredentials: true }
+  ).pipe(
+    tap(response => console.log('[getHistorique] Response:', response)),
+    catchError(error => {
+      console.error('[getHistorique] Error:', error);
+      return throwError(() => error);
+    })
+  );
+}
 
 private handleError(error: HttpErrorResponse): Observable<never> {
   console.error('[createCompagnie] API Error:', error);

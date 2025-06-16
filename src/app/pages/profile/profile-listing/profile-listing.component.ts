@@ -105,7 +105,7 @@ export class ProfileListingComponent implements OnInit, AfterViewInit, OnDestroy
       this.profileModel.roleCodes.push(role);
     } else {
       this.profileModel.roleCodes = this.profileModel.roleCodes.filter(r => r.id !== role.id);
-    }
+    } 
   }
    edit(id: number) {
       this.aProfile = this.profileService.getProfileById(id);
@@ -187,7 +187,7 @@ export class ProfileListingComponent implements OnInit, AfterViewInit, OnDestroy
       }
     }
     create() {
-      this.profileModel ={ id: 0, codeProfil: '',created_at:'',etat:'',nom:'' ,roleCodes:[]};;
+      this.profileModel ={ id: 0, codeProfil: '',created_at:'',etat:'',nom:'' ,roleCodes:[]};
     }
     
     extractText(obj: any): string {

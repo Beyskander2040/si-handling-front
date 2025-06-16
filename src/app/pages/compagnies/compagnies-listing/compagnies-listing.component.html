@@ -30,7 +30,7 @@
       <option value="Désactivée">Désactivée</option>
       <option value="Suspendue">Suspendue</option>
     </select>
-<button class="btn btn-primary" (click)="search()">Rechercher</button>
+<!-- <button class="btn btn-primary" (click)="search()">Rechercher</button> -->
 
   </div>
 </div>
@@ -55,7 +55,7 @@
     </div>
 
     <div class="card-body pt-0">
-        <app-crud [datatableConfig]="datatableConfig" route="/apps/compagnies" (deleteEvent)="delete($event)" (editEvent)="edit($event)" (createEvent)="create()" [reload]="reloadEvent" [modal]="formModal"></app-crud>
+        <app-crud [datatableConfig]="datatableConfig" route="/apps/compagnies" (deleteEvent)="delete($event)" (editEvent)="edit($event)" (createEvent)="create()"  (detailEvent)="onDetail($event)" [reload]="reloadEvent" [modal]="formModal"></app-crud>
     </div>
 </div>
 
@@ -105,10 +105,23 @@
                     <label class="form-label">Code ICAO</label>
                     <input type="text" class="form-control" name="codeIcao" [(ngModel)]="Icomagnie.codeIcao" />
                   </div>
-                  <div class="mb-3">
-                    <label class="form-label">Logo</label>
-                    <input type="file" class="form-control" (change)="onFileChange($event)" [required]="Icomagnie.id === 0" />
-                  </div>
+                 <div class="mb-3">
+  <label class="form-label">Logo</label>
+
+  <!-- Display old logo if available -->
+  <div *ngIf="logoUrl" class="mb-2">
+    <img [src]="logoUrl" alt="Current Logo" width="150" height="100" style="object-fit: cover; border: 1px solid #ccc; border-radius: 8px;" />
+    <p class="text-muted mb-0">Logo actuel</p>
+  </div>
+
+  <!-- File input -->
+  <input
+    type="file"
+    class="form-control"
+    (change)="onFileChange($event)"
+    [required]="Icomagnie.id === 0" />
+</div>
+
                   <div class="mb-3">
                     <label class="form-label">Pays</label>
                     <input type="text" class="form-control" name="pays" [(ngModel)]="Icomagnie.pays" />

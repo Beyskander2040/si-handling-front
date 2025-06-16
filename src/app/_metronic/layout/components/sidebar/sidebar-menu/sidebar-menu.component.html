@@ -3,17 +3,17 @@
   <!--begin::Menu-->
   <div class="menu menu-column menu-rounded menu-sub-indention fw-semibold fs-6" id="#kt_app_sidebar_menu" data-kt-menu="true" data-kt-menu-expand="false">
     <!-- Dashboard -->
-    <div class="menu-item">
+    <!-- <div class="menu-item">
       <a class="menu-link without-sub" routerLink="/dashboard" routerLinkActive="active">
         <span class="menu-icon">
           <app-keenicon name="element-11" class="fs-2"></app-keenicon>
         </span>
         <span class="menu-title" translate="MENU.DASHBOARD"></span>
       </a>
-    </div>
+    </div> -->
 
     <!-- Layout builder -->
-    <div class="menu-item">
+    <!-- <div class="menu-item">
       <a class="menu-link without-sub" routerLink="/builder" routerLinkActive="active">
         <span class="menu-icon">
           <app-keenicon name="switch" class="fs-2"></app-keenicon>
@@ -22,14 +22,14 @@
       </a>
     </div>
     <!-- Separator -->
-    <div class="menu-item">
+    <!-- <div class="menu-item">
       <div class="menu-content pt-8 pb-2">
         <span class="menu-section text-muted text-uppercase fs-8 ls-1">Crafted</span>
       </div>
-    </div>
+    </div>  -->
 
     <!-- Pages -->
-    <div class="menu-item menu-accordion" data-kt-menu-trigger="click" routerLinkActive="here show">
+    <!-- <div class="menu-item menu-accordion" data-kt-menu-trigger="click" routerLinkActive="here show">
       <span class="menu-link">
         <span class="menu-icon">
           <app-keenicon name="element-plus" class="fs-2"></app-keenicon>
@@ -139,10 +139,10 @@
           </div>
         </div>
       </div>
-    </div>
+    </div> -->
 
     <!-- Accounts -->
-    <div class="menu-item menu-accordion" data-kt-menu-trigger="click" routerLinkActive="here show">
+    <!-- <div class="menu-item menu-accordion" data-kt-menu-trigger="click" routerLinkActive="here show">
       <span class="menu-link">
         <span class="menu-icon">
           <app-keenicon name="profile-circle" class="fs-2"></app-keenicon>
@@ -176,10 +176,10 @@
           </a>
         </div>
       </div>
-    </div>
+    </div> -->
 
     <!-- Errors -->
-    <div class="menu-item menu-accordion" data-kt-menu-trigger="click" routerLinkActive="here show">
+    <!-- <div class="menu-item menu-accordion" data-kt-menu-trigger="click" routerLinkActive="here show">
       <span class="menu-link">
         <span class="menu-icon">
           <app-keenicon name="phone" class="fs-2"></app-keenicon>
@@ -213,10 +213,10 @@
           </a>
         </div>
       </div>
-    </div>
+    </div> -->
 
     <!-- Widgets -->
-    <div class="menu-item menu-accordion" data-kt-menu-trigger="click" routerLinkActive="here show">
+    <!-- <div class="menu-item menu-accordion" data-kt-menu-trigger="click" routerLinkActive="here show">
       <span class="menu-link">
         <span class="menu-icon">
           <app-keenicon name="element-7" class="fs-2"></app-keenicon>
@@ -295,7 +295,7 @@
         </div>
       </div>
     </div>
-
+ -->
     <!-- Separator -->
     <div class="menu-item">
       <div class="menu-content pt-8 pb-2">
@@ -304,7 +304,7 @@
     </div>
 
     <!-- Chat -->
-    <div class="menu-item menu-accordion" data-kt-menu-trigger="click" routerLinkActive="here show">
+    <!-- <div class="menu-item menu-accordion" data-kt-menu-trigger="click" routerLinkActive="here show">
       <span class="menu-link">
         <span class="menu-icon">
           <app-keenicon name="message-text-2" class="fs-2"></app-keenicon>
@@ -346,7 +346,7 @@
           </a>
         </div>
       </div>
-    </div>
+    </div> -->
 
     <!-- Customers -->
     <div class="menu-item menu-accordion" data-kt-menu-trigger="click" routerLinkActive="here show">
@@ -401,16 +401,69 @@
         </div> -->
       </div>
     </div>
-  </div>
-
-<div class="menu-item">
-  <a class="menu-link without-sub" routerLink="/apps/companies" routerLinkActive="active">
+   <div class="menu-item menu-accordion" data-kt-menu-trigger="click" routerLinkActive="here show">
+  <span class="menu-link">
     <span class="menu-icon">
       <app-keenicon name="airplane" class="fs-2"></app-keenicon>
     </span>
-    <span class="menu-title" data-link="/apps">Gestion Compagnies</span>
-  </a>
+    <span class="menu-title">Gestion Compagnies</span>
+    <span class="menu-arrow"></span>
+  </span>
+  <div class="menu-sub menu-sub-accordion">
+    <div class="menu-item">
+      <a class="menu-link without-sub" routerLink="/apps/companies" routerLinkActive="active">
+        <span class="menu-bullet">
+          <span class="bullet bullet-dot"></span>
+        </span>
+        <span class="menu-title">Compagnies</span>
+      </a>
+    </div>
+    <div class="menu-item">
+      <a class="menu-link without-sub" routerLink="/apps/Aereport" routerLinkActive="active">
+        <span class="menu-bullet">
+          <span class="bullet bullet-dot"></span>
+        </span>
+        <span class="menu-title">Aeroport</span>
+      </a>
+    </div>
+    <div class="menu-item">
+      <a class="menu-link without-sub" routerLink="/apps/typeAvion" routerLinkActive="active">
+        <span class="menu-bullet">
+          <span class="bullet bullet-dot"></span>
+        </span>
+        <span class="menu-title">Type Avion</span>
+      </a>
+    </div>
+    <div class="menu-item menu-accordion" data-kt-menu-trigger="click" routerLinkActive="here show">
+      <span class="menu-link">
+        <span class="menu-bullet">
+          <span class="bullet bullet-dot"></span>
+        </span>
+        <span class="menu-title">Vols</span>
+        <span class="menu-arrow"></span>
+      </span>
+      <div class="menu-sub menu-sub-accordion">
+        <div class="menu-item">
+          <a class="menu-link without-sub" routerLink="/apps/vols/simple" routerLinkActive="active">
+            <span class="menu-bullet">
+              <span class="bullet bullet-dot"></span>
+            </span>
+            <span class="menu-title">Vol Simple</span>
+          </a>
+        </div>
+        <div class="menu-item">
+          <a class="menu-link without-sub" routerLink="/apps/serievols" routerLinkActive="active">
+            <span class="menu-bullet">
+              <span class="bullet bullet-dot"></span>
+            </span>
+            <span class="menu-title">Série de Vols</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
 </div>
+
   <!--end::Menu-->
 </div>
 <!--end::Menu wrapper-->

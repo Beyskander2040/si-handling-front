@@ -7,6 +7,7 @@ import { SwalComponent } from '@sweetalert2/ngx-sweetalert2';
 import { SweetAlertOptions } from 'sweetalert2';
 import { FormControl, NgForm } from '@angular/forms';
 import { CompagnieAerienneDTO, CompagniesServiceTest } from '../Service/compagnies-service-test';
+import { ActivatedRoute, Router } from '@angular/router';
 
 @Component({
   selector: 'app-compagnies-listing',
@@ -15,23 +16,21 @@ import { CompagnieAerienneDTO, CompagniesServiceTest } from '../Service/compagni
     standalone: false
 
 })
-export class CompagniesListingComponent implements   OnInit, AfterViewInit, OnDestroy {
+export class CompagniesListingComponent implements   OnInit, AfterViewInit {
 
   isCollapsed1 = false;
 
   isLoading = false;
 
-  permissions: DataTablesResponse;
 
   datatableConfig: Config = {};
 
   // Reload emitter inside datatable
   reloadEvent: EventEmitter<boolean> = new EventEmitter();
-logoFile: File | null = null;
+  logoFile: File | null = null;
   aCompagnie: Observable<CompagnieAerienneDTO>;
 
   // Single model
-  permission$: Observable<IPermissionModel>;
   Icomagnie: CompagnieAerienneDTO = { id: 0, nom: '',logo:'',codeIata:'',codeIcao:'' ,pays:'',type:'',adresseOperationnelle:'',statut:'',dateCreationSI:'',remarques:'', contacts: [
   {
     nom: '',
@@ -55,13 +54,15 @@ filters = {
   statut: null
 };
 compagnies: CompagnieAerienneDTO[] = [];
+logoUrl: string | null = null;       // to show the image in <img>
 
 searchControl = new FormControl('');
 
-  constructor(private apiService: CompagniesServiceTest, private cdr: ChangeDetectorRef) { }
-  ngOnDestroy(): void {
-    throw new Error('Method not implemented.');
-  }
+  constructor(private apiService: CompagniesServiceTest, private cdr: ChangeDetectorRef,private router: Router, private route: ActivatedRoute
+) { }
+  // ngOnDestroy(): void {
+  //   throw new Error('Method not implemented.');
+  // }
 showContactModal = false;
 selectedCompany: CompagnieAerienneDTO | null = null;
 
@@ -94,7 +95,8 @@ ngAfterViewInit(): void {
   }
 initializeTable(): void {
   this.datatableConfig = {
-    serverSide: true,
+    serverSide: false,
+
     ajax: (dataTablesParameters: any, callback) => {
       this.apiService.getAllCompagnies().subscribe(resp => {
         callback({
@@ -110,24 +112,24 @@ initializeTable(): void {
         title: 'Logo',
         data: 'logo',
         render: (data: string) => {
-          return `<img class="secure-logo" data-filename="${data}" width="120" height="60" />`;
+  return `<img class="secure-logo" data-filename="${data}" width="130" height="70" style="object-fit: contain;" />`;
         }
       },
       { title: 'codeIata', data: 'codeIata' },
       { title: 'codeIcao', data: 'codeIcao' },
       { title: 'pays', data: 'pays' },
       { title: 'type', data: 'type' },
-      { title: 'adresseOperationnelle', data: 'adresseOperationnelle' },
-      { title: 'dateCreation', data: 'dateCreationSI'},
-      { title: 'remarques', data: 'remarques' },
-      {
-  title: 'Contact',
-  data: null,
-  orderable: false,
-render: (data: any, type: any, row: any) => {
-  return `<button class="btn btn-primary btn-sm view-contact" data-id="${row.id}">View</button>`;
-}  
-},
+      // { title: 'adresseOperationnelle', data: 'adresseOperationnelle' },
+      // { title: 'dateCreation', data: 'dateCreationSI'},
+      // { title: 'remarques', data: 'remarques' },
+      // {
+//   title: 'Contact',
+//   data: null,
+//   orderable: false,
+// render: (data: any, type: any, row: any) => {
+//   return `<button class="btn btn-primary btn-sm view-contact" data-id="${row.id}">View Contact</button>`;
+// }  
+// },
  {
           title: 'Status',
           data: 'statut',
@@ -135,7 +137,20 @@ render: (data: any, type: any, row: any) => {
             const color = data === 'ACTIF' ? 'success' : 'danger';
             return `<span class="badge badge-light-${color}">${data}</span>`;
           }
-        },    ],
+
+
+          
+        }, 
+//       {
+//   title: 'Historique',
+//   data: null,
+//   orderable: false,
+//   render: (data: any, type: any, row: any) => {
+//     return `<button class="btn btn-dark btn-sm view-history" data-id="${row.id}">Historique</button>`;
+//   }
+// }
+      ],
+  
     drawCallback: () => {
       const images = document.querySelectorAll('img.secure-logo');
       images.forEach(img => {
@@ -149,6 +164,18 @@ render: (data: any, type: any, row: any) => {
           });
         }
       });
+ const buttons = document.querySelectorAll('.view-history');
+  buttons.forEach(button => {
+    button.addEventListener('click', (event) => {
+      const compagnieId = (event.target as HTMLElement).getAttribute('data-id');
+      if (compagnieId) {
+        // Ensure `this.router` refers to your component instance
+        // Use an arrow function or bind `this`
+     this.router.navigate([compagnieId, 'historique'], { relativeTo: this.route });
+      }
+    });
+  });
+
     }
   };
 }
@@ -242,9 +269,9 @@ search() {
   tableElement.DataTable(this.datatableConfig);
 }
   delete(id: number) {
-    // this.apiService.deletePermission(id).subscribe(() => {
-      // this.reloadEvent.emit(true);
-    // });
+    this.apiService.deleteCompagnie(id).subscribe(() => {
+      this.reloadEvent.emit(true);
+    });
   }
 
 edit(id: number) {
@@ -252,6 +279,9 @@ edit(id: number) {
     this.Icomagnie = compagnie;
     
   });
+}
+onDetail(id: number): void {
+  this.router.navigate(['./', id], { relativeTo: this.route });
 }
 
 addContact() {

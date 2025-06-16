@@ -29,7 +29,8 @@ export class CrudComponent implements OnInit, AfterViewInit, OnDestroy {
   @Output() editEvent = new EventEmitter<number>();
   @Output() createEvent = new EventEmitter<boolean>();
   @Output() blockEvent = new EventEmitter<number>();
-
+  @Output() detailEvent = new EventEmitter<number>();
+ 
 
   dtOptions: Config = {};
 
@@ -94,6 +95,10 @@ export class CrudComponent implements OnInit, AfterViewInit, OnDestroy {
               <span class="path3"></span><span class="path4"></span><span class="path5"></span>
             </i>
           </button>`;
+          const detailButton = `
+  <button class="btn btn-icon btn-active-light-info w-30px h-30px me-3" data-action="detail" data-id="${full.id}">
+    <i class="ki-duotone ki-eye fs-3"><span class="path1"></span><span class="path2"></span></i>
+  </button>`;
 
           // const blockButton = `
           // <button class="btn btn-icon btn-active-light-primary w-30px h-30px" data-action="block" data-id="${full.id}">
@@ -111,7 +116,8 @@ export class CrudComponent implements OnInit, AfterViewInit, OnDestroy {
           buttons.push(deleteButton);
         }
 
-    
+        buttons.push(detailButton);
+
       //   if (this.blockEvent.observed) {
       //    buttons.push(blockButton);  // Add block button to the array
       //  } 
@@ -141,7 +147,9 @@ export class CrudComponent implements OnInit, AfterViewInit, OnDestroy {
             this.createEvent.emit(true);
             this.modalRef = this.modalService.open(this.modal, this.modalConfig);
             break;
-
+          case 'detail':
+            this.detailEvent.emit(this.idInAction);
+            break;
           case 'edit':
             this.editEvent.emit(this.idInAction);
             this.modalRef = this.modalService.open(this.modal, this.modalConfig);

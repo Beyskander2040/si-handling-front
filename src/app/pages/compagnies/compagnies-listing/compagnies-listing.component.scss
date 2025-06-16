@@ -1,3 +1,9 @@
-// select.form-control:invalid {
-//   color: #6c757d; /* Couleur similaire au placeholder */
-// }
+::ng-deep table.dataTable tbody tr {
+  height: 30px !important; /* Reduce row height */
+}
+
+::ng-deep table.dataTable td, 
+::ng-deep table.dataTable th {
+  padding: 4px 8px !important; /* Reduce padding inside cells */
+  font-size: 12px; /* Optional: reduce font size to save more space */
+}
