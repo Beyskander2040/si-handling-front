@@ -135,6 +135,9 @@ export class CrudComponent implements OnInit, AfterViewInit, OnDestroy {
     this.clickListener = this.renderer.listen(document, 'click', (event) => {
       const closestBtn = event.target.closest('.btn');
       if (closestBtn) {
+        console.log('aaa',
+        closestBtn.dataset
+        )
         const { action, id } = closestBtn.dataset;
         this.idInAction = id;
 

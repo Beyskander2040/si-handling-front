@@ -9,11 +9,17 @@ import { CompagniesServiceTest } from '../../compagnies/Service/compagnies-servi
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { AererportservicetestService } from '../../aereport/Service/aererportservicetest.service';
 import { AvionServiceTest } from '../../type-avion/Service/avion-service-test';
+import { DateUtilsService } from '../Service/DateUtilsService';
+import { CommonModule, DatePipe } from '@angular/common';
+
 
 @Component({
   selector: 'app-serie-vols-listing',
   templateUrl: './serie-vols-listing.component.html',
   styleUrls: ['./serie-vols-listing.component.scss'],
+   providers: [
+    DateUtilsService
+  ],
   standalone: false
 })
 
@@ -129,8 +135,12 @@ create() {
 compagnie: {
     id: 0, nom: '', logo: '', codeIata: '', codeIcao: '', pays: '', type: '',adresseOperationnelle: '', statut: '', dateCreationSI: '', remarques: '', contacts: []
   },  
-  aeroportDepart: { id: 0, nom: '', codeIATA: '', ville: '', pays: '' },
-  aeroportArrivee: { id: 0, nom: '', codeIATA: '', ville: '', pays: '' },
+  aeroportDepart: { id: 0, nom: '', codeIATA: '', ville: '', pays: '',terminaux:[
+ { id: null, nom: '' } 
+    ] },
+  aeroportArrivee: { id: 0, nom: '', codeIATA: '', ville: '', pays: '',terminaux:[
+ { id: null, nom: '' } 
+    ]},
   avion: { id: 0, codeType: '', constructeur: '', modele: '', capacitePassagers: 0, capaciteFret: 0,distanceMax: 0, vitesseCroisiere: 0, envergure: 0, longueur: 0,certificationIcao: '', moteurType: '', nombreMoteurs: 0, statut: ''
   },
     joursSemaine: [],
@@ -189,17 +199,21 @@ async loadFormData() {
 
   searchControl = new FormControl('');
 
-    constructor(private apiService3:AvionServiceTest,private apiService2:AererportservicetestService,private apiService1: CompagniesServiceTest,private apiService:VoltestService,private cdr: ChangeDetectorRef,private router: Router, private route: ActivatedRoute,private modalService: NgbModal){}
+    constructor(  private dateUtils: DateUtilsService,private apiService3:AvionServiceTest,private apiService2:AererportservicetestService,private apiService1: CompagniesServiceTest,private apiService:VoltestService,private cdr: ChangeDetectorRef,private router: Router, private route: ActivatedRoute,private modalService: NgbModal){}
     datatableConfig: Config = {};
-         reloadEvent: EventEmitter<boolean> = new EventEmitter();
+  reloadEvent: EventEmitter<boolean> = new EventEmitter();
 iserieVol: SerieVolDTO = {
   id: 0,
   codeVol: '',
   compagnie: {
     id: 0, nom: '', logo: '', codeIata: '', codeIcao: '', pays: '', type: '',adresseOperationnelle: '', statut: '', dateCreationSI: '', remarques: '', contacts: []
   },
-  aeroportDepart: { id: 0, nom: '', codeIATA: '', ville: '', pays: '' },
-  aeroportArrivee: { id: 0, nom: '', codeIATA: '', ville: '', pays: '' },
+  aeroportDepart: { id: 0, nom: '', codeIATA: '', ville: '', pays: '' ,terminaux:[
+ { id: null, nom: '' } 
+    ]},
+  aeroportArrivee: { id: 0, nom: '', codeIATA: '', ville: '', pays: '',terminaux:[
+ { id: null, nom: '' } 
+    ] },
   avion: { id: 0, codeType: '', constructeur: '', modele: '', capacitePassagers: 0, capaciteFret: 0,distanceMax: 0, vitesseCroisiere: 0, envergure: 0, longueur: 0,certificationIcao: '', moteurType: '', nombreMoteurs: 0, statut: ''
   },
   joursSemaine: [],
@@ -238,6 +252,7 @@ initializeTable(): void {
     serverSide: false,
     ajax: (dataTablesParameters: any, callback) => {
       this.apiService.getAllSerieVols().subscribe(resp => {
+        // console.log('volsss',resp)
         callback({
           data: resp,
           recordsTotal: resp.length,
@@ -343,41 +358,39 @@ initializeTable(): void {
           `;
         }
       },
-      { 
-        title: 'Horaires', 
-        data: null,
-        className: 'text-center',
-        render: (data, type, row) => {
-          return `
-            <div>
-              <div class="fw-bold">Départ: ${row.heureDepart}</div>
-              <div class="text-muted">Arrivée: ${row.heureArrivee}</div>
-            </div>
-          `;
-        }
-      },
-        { 
-        title: 'Statut',
-        data: 'statut',
-        className: 'text-center',
-        render: (data: any) => {
-          const colors: {[key: string]: string} = {
-            'ACTIF': 'success',
-            'INACTIF': 'danger',
-            'PLANIFIE': 'info',
-            'TERMINE': 'warning'
-          };
-          const texts: {[key: string]: string} = {
-            'ACTIF': 'Actif',
-            'INACTIF': 'Inactif',
-            'PLANIFIE': 'Planifié',
-            'TERMINE': 'Terminé'
-          };
-          const color = colors[data] || 'secondary';
-          const text = texts[data] || data;
-          return `<span class="badge badge-${color} px-3 py-2">${text}</span>`;
-        }
-      },
+  //          {
+  //   title: 'Horaires',
+  //   data: null,
+  //   className: 'text-center',
+  //   render: (data, type, row) => `
+  //     <div>
+  //       <div class="fw-bold">Départ: ${this.dateUtils.formatTime(row.heurePlanifieeDepart)}</div>
+  //       <div class="text-muted">Arrivée: ${this.dateUtils.formatTime(row.heurePlanifieeArrivee)}</div>
+  //     </div>
+  //   `
+  // },
+      //   { 
+      //   title: 'Statut',
+      //   data: 'statut',
+      //   className: 'text-center',
+      //   render: (data: any) => {
+      //     const colors: {[key: string]: string} = {
+      //       'ACTIF': 'success',
+      //       'INACTIF': 'danger',
+      //       'PLANIFIE': 'info',
+      //       'TERMINE': 'warning'
+      //     };
+      //     const texts: {[key: string]: string} = {
+      //       'ACTIF': 'Actif',
+      //       'INACTIF': 'Inactif',
+      //       'PLANIFIE': 'Planifié',
+      //       'TERMINE': 'Terminé'
+      //     };
+      //     const color = colors[data] || 'secondary';
+      //     const text = texts[data] || data;
+      //     return `<span class="badge badge-${color} px-3 py-2">${text}</span>`;
+      //   }
+      // },
            {
   title: 'Commentaires',
   data: 'commentaires',
@@ -442,6 +455,10 @@ formatDate(dateString: string): string {
   if (!dateString) return 'N/A';
   const date = new Date(dateString);
   return date.toLocaleDateString('fr-FR');
+}
+onDetail(id: number): void {
+  console.log(id)
+  this.router.navigate(['./', id], { relativeTo: this.route });
 }
 
 }

@@ -1,137 +1,229 @@
 <div class="card">
     <div class="card-header border-0 pt-6">
         <div class="card-title">
-            <div class="d-flex align-items-center position-relative my-1">
-                <app-keenicon name="magnifier" class="fs-3 position-absolute ms-5"></app-keenicon>
-                <input type="text" data-action="filter" class="form-control form-control-solid w-250px ps-12" placeholder="Search Airports">
-            </div>
+      
         </div>
         <div class="card-toolbar">
             <div class="d-flex justify-content-end">
-                <button type="button" class="btn btn-primary" data-action="create" (click)="create()">
-                    Add Airport
-                </button>
+                <button type="button" 
+                        class="btn btn-primary" 
+                        data-action="create" 
+                        (click)="create()">
+                    <i class="ki-duotone ki-plus fs-2 me-2"></i>
+ajouter aereport                </button>
             </div>
         </div>
     </div>
 
     <div class="card-body pt-0">
-        <app-crud [datatableConfig]="datatableConfig" route="/apps/aeroports" (deleteEvent)="delete($event)" (editEvent)="edit($event)" (createEvent)="create()" [reload]="reloadEvent" [modal]="formModal"></app-crud>
+        <app-crud [datatableConfig]="datatableConfig" 
+                 route="/apps/aeroports" 
+                 (deleteEvent)="delete($event)" 
+                 (editEvent)="edit($event)" 
+                 (createEvent)="create()" 
+                 [reload]="reloadEvent" 
+                 [modal]="formModal">
+        </app-crud>
     </div>
 </div>
 
 <swal #noticeSwal [swalOptions]="swalOptions"></swal>
 
 <ng-template #formModal let-modal>
-    <form #myForm="ngForm" (ngSubmit)="onSubmit($event, myForm)">
+    <form #myForm="ngForm" (ngSubmit)="onSubmit($event, myForm)" autocomplete="off">
         <div class="modal-header">
-            <h4 class="modal-title" id="modal-basic-title">{{ Iaereport.id ? 'Edit' : 'Create' }} Airport</h4>
+            <h4 class="modal-title" id="modal-basic-title">
+                <i class="ki-duotone ki-building fs-2x me-2">
+                    <i class="path1"></i>
+                    <i class="path2"></i>
+                </i>
+                {{ Iaereport.id ? 'Edit' : 'Create' }} Airport
+            </h4>
             <button type="button" class="btn-close" aria-label="Close" (click)="modal.dismiss('Cross click')"></button>
         </div>
+        
         <div class="modal-body">
-            <div class="d-flex flex-column scroll-y me-n7 pe-7 mw-650px" id="kt_modal_update_customer_scroll" 
-                 data-kt-scroll="true" data-kt-scroll-activate="{default: false, lg: true}" 
-                 data-kt-scroll-max-height="auto" data-kt-scroll-dependencies="#kt_modal_update_customer_header" 
-                 data-kt-scroll-wrappers="#kt_modal_update_customer_scroll"
-                 data-kt-scroll-offset="300px">
+            <div class="d-flex flex-column scroll-y me-n7 pe-7 mw-650px" 
+                 id="kt_modal_update_customer_scroll"
+                 data-kt-scroll="true" 
+                 data-kt-scroll-activate="{default: false, lg: true}" 
+                 data-kt-scroll-dependencies="#kt_modal_update_customer_header">
                 
                 <!-- Basic Information Section -->
-                <div class="fw-bold fs-3 rotate collapsible mb-7" data-bs-toggle="collapse" role="button" 
-                     (click)="basicInfoCollapse.toggle()" [attr.aria-expanded]="!isBasicInfoCollapsed" 
-                     aria-controls="basic_info_section">
-                    Basic Information
-                    <span class="ms-2 rotate-180">
-                        <i class="ki-duotone ki-down fs-3" [ngClass]="{ 'ki-up': !isBasicInfoCollapsed }"></i>
-                    </span>
-                </div>
-                
-                <div class="collapse show" #basicInfoCollapse="ngbCollapse" [(ngbCollapse)]="isBasicInfoCollapsed">
-                    <div class="row g-5 mb-7">
-                        <div class="col-md-6 fv-row">
-                            <label class="required fs-6 fw-semibold mb-2">Airport Name</label>
-                            <input type="text" class="form-control form-control-solid" 
-                                   name="nom" [(ngModel)]="Iaereport.nom" 
-                                   #nom="ngModel" required>
+                <div class="card card-flush py-4 mb-5">
+                    <div class="card-header cursor-pointer" 
+                         (click)="basicInfoCollapse.toggle()"
+                         [attr.aria-expanded]="!isBasicInfoCollapsed">
+                        <div class="card-title">
+                            <h3 class="fw-bold">Basic Information</h3>
                         </div>
-                        
-                        <div class="col-md-6 fv-row">
-                            <label class="required fs-6 fw-semibold mb-2">Airport Code</label>
-                            <input type="text" class="form-control form-control-solid" 
-                                   name="code" [(ngModel)]="Iaereport.codeIATA" 
-                                   #code="ngModel" required maxlength="3">
+                        <div class="card-toolbar">
+                            <i class="ki-duotone ki-down fs-2x toggle-arrow" 
+                               [ngClass]="{ 'ki-up': !isBasicInfoCollapsed }"></i>
+                        </div>
+                    </div>
+                    
+                    <div class="collapse show" #basicInfoCollapse="ngbCollapse" [(ngbCollapse)]="isBasicInfoCollapsed">
+                        <div class="card-body pt-1">
+                            <div class="row g-5 mb-7">
+                                <div class="col-md-6 fv-row">
+                                    <label class="required fs-6 fw-semibold mb-2">Airport Name</label>
+                                    <input type="text" 
+                                           class="form-control form-control-solid" 
+                                           name="nom" 
+                                           [(ngModel)]="Iaereport.nom" 
+                                           #nom="ngModel" 
+                                           required
+                                           placeholder="e.g. Charles de Gaulle Airport">
+                                    <div *ngIf="nom.invalid && (nom.dirty || nom.touched)" class="fv-plugins-message-container">
+                                        <div class="fv-help-block">Airport name is required</div>
+                                    </div>
+                                </div>
+                                
+                                <div class="col-md-6 fv-row">
+                                    <label class="required fs-6 fw-semibold mb-2">IATA Code</label>
+                                    <input type="text" 
+                                           class="form-control form-control-solid text-uppercase" 
+                                           name="code" 
+                                           [(ngModel)]="Iaereport.codeIATA" 
+                                           #code="ngModel" 
+                                           required 
+                                           maxlength="3"
+                                           placeholder="3-letter code (e.g. CDG)">
+                                    <div *ngIf="code.invalid && (code.dirty || code.touched)" class="fv-plugins-message-container">
+                                        <div *ngIf="code.errors?.['required']" class="fv-help-block">IATA code is required</div>
+                                        <div *ngIf="code.value?.length < 3" class="fv-help-block">Must be 3 characters</div>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
                 
                 <!-- Location Section -->
-                <div class="fw-bold fs-3 rotate collapsible mb-7" data-bs-toggle="collapse" role="button" 
-                     (click)="locationCollapse.toggle()" [attr.aria-expanded]="!isLocationCollapsed" 
-                     aria-controls="location_section">
-                    Location
-                    <span class="ms-2 rotate-180">
-                        <i class="ki-duotone ki-down fs-3" [ngClass]="{ 'ki-up': !isLocationCollapsed }"></i>
-                    </span>
-                </div>
-                
-                <div class="collapse show" #locationCollapse="ngbCollapse" [(ngbCollapse)]="isLocationCollapsed">
-                    <div class="row g-5 mb-7">
-                        <div class="col-md-6 fv-row">
-                            <label class="required fs-6 fw-semibold mb-2">City</label>
-                            <input type="text" class="form-control form-control-solid" 
-                                   name="ville" [(ngModel)]="Iaereport.ville" 
-                                   #ville="ngModel" required>
+                <div class="card card-flush py-4 mb-5">
+                    <div class="card-header cursor-pointer" 
+                         (click)="locationCollapse.toggle()"
+                         [attr.aria-expanded]="!isLocationCollapsed">
+                        <div class="card-title">
+                            <h3 class="fw-bold">Location</h3>
                         </div>
-                        
-                        <div class="col-md-6 fv-row">
-                            <label class="required fs-6 fw-semibold mb-2">Country</label>
-                            <input type="text" class="form-control form-control-solid" 
-                                   name="pays" [(ngModel)]="Iaereport.pays" 
-                                   #pays="ngModel" required>
+                        <div class="card-toolbar">
+                            <i class="ki-duotone ki-down fs-2x toggle-arrow" 
+                               [ngClass]="{ 'ki-up': !isLocationCollapsed }"></i>
+                        </div>
+                    </div>
+                    
+                    <div class="collapse show" #locationCollapse="ngbCollapse" [(ngbCollapse)]="isLocationCollapsed">
+                        <div class="card-body pt-1">
+                            <div class="row g-5 mb-7">
+                                <div class="col-md-6 fv-row">
+                                    <label class="required fs-6 fw-semibold mb-2">City</label>
+                                    <input type="text" 
+                                           class="form-control form-control-solid" 
+                                           name="ville" 
+                                           [(ngModel)]="Iaereport.ville" 
+                                           #ville="ngModel" 
+                                           required
+                                           placeholder="e.g. Paris">
+                                    <div *ngIf="ville.invalid && (ville.dirty || ville.touched)" class="fv-plugins-message-container">
+                                        <div class="fv-help-block">City is required</div>
+                                    </div>
+                                </div>
+                                
+                                <div class="col-md-6 fv-row">
+                                    <label class="required fs-6 fw-semibold mb-2">Country</label>
+                                    <select class="form-select form-select-solid" 
+                                            name="pays" 
+                                            [(ngModel)]="Iaereport.pays" 
+                                            #pays="ngModel" 
+                                            required>
+                                        <option value="" disabled selected>Select country</option>
+                                        <option value="France">France</option>
+                                        <option value="Germany">Germany</option>
+                                        <option value="USA">United States</option>
+                                        <option value="UK">United Kingdom</option>
+                                        <option value="Other">Other</option>
+                                    </select>
+                                    <div *ngIf="pays.invalid && (pays.dirty || pays.touched)" class="fv-plugins-message-container">
+                                        <div class="fv-help-block">Country is required</div>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
-                
-                <!-- Coordinates Section -->
-                <div class="fw-bold fs-3 rotate collapsible mb-7" data-bs-toggle="collapse" role="button" 
-                     (click)="coordinatesCollapse.toggle()" [attr.aria-expanded]="!isCoordinatesCollapsed" 
-                     aria-controls="coordinates_section">
-                    Geographic Coordinates
-                    <span class="ms-2 rotate-180">
-                        <i class="ki-duotone ki-down fs-3" [ngClass]="{ 'ki-up': !isCoordinatesCollapsed }"></i>
-                    </span>
-                </div>
-                
-                <div class="collapse show" #coordinatesCollapse="ngbCollapse" [(ngbCollapse)]="isCoordinatesCollapsed">
-                    <div class="row g-5 mb-7">
-                        <div class="col-md-6 fv-row">
-                            <label class="required fs-6 fw-semibold mb-2">Ville</label>
-                            <input type="text" step="0.000001" class="form-control form-control-solid" 
-                                   name="latitude" [(ngModel)]="Iaereport.ville" 
-                                   #latitude="ngModel" required>
-                        </div>
-                        
-                        
-                    </div>
-                </div>
-                
-                <!-- Status Section -->
-                <!-- <div class="fw-bold fs-3 rotate collapsible mb-7" data-bs-toggle="collapse" role="button" 
-                     (click)="statusCollapse.toggle()" [attr.aria-expanded]="!isStatusCollapsed" 
-                     aria-controls="status_section">
-                    Status
-                    <span class="ms-2 rotate-180">
-                        <i class="ki-duotone ki-down fs-3" [ngClass]="{ 'ki-up': !isStatusCollapsed }"></i>
-                    </span>
-                </div> -->
-                
-                      </div>
 
+                <!-- Terminals Section -->
+                <div class="card card-flush py-4">
+                    <div class="card-header cursor-pointer" 
+                         (click)="terminalsCollapse.toggle()"
+                         [attr.aria-expanded]="!isTerminalsCollapsed">
+                        <div class="card-title">
+                            <h3 class="fw-bold">Terminals</h3>
+                        </div>
+                        <div class="card-toolbar">
+                            <i class="ki-duotone ki-down fs-2x toggle-arrow" 
+                               [ngClass]="{ 'ki-up': !isTerminalsCollapsed }"></i>
+                        </div>
+                    </div>
+                    
+                    <div class="collapse show" #terminalsCollapse="ngbCollapse" [(ngbCollapse)]="isTerminalsCollapsed">
+                        <div class="card-body pt-1">
+                            <div class="row g-5 mb-3">
+                                <div class="col-md-12">
+                                    <div *ngFor="let terminal of Iaereport.terminaux; let i = index" class="d-flex align-items-center mb-3">
+                                        <div class="flex-grow-1 me-3">
+                                            <input type="text" 
+                                                   class="form-control form-control-solid"
+                                                   [(ngModel)]="terminal.nom" 
+                                                   [name]="'terminal_' + i"
+                                                   placeholder="Terminal name (e.g. T1, T2)"
+                                                   required>
+                                        </div>
+                                        <button class="btn btn-icon btn-danger" 
+                                                type="button" 
+                                                (click)="removeTerminal(i)"
+                                                [disabled]="Iaereport.terminaux.length <= 1"
+                                                title="Remove terminal">
+                                            <i class="ki-duotone ki-trash fs-2">
+                                                <i class="path1"></i>
+                                                <i class="path2"></i>
+                                                <i class="path3"></i>
+                                            </i>
+                                        </button>
+                                    </div>
+                                    
+                                    <button class="btn btn-light-primary" 
+                                            type="button" 
+                                            (click)="addTerminal()"
+                                            [disabled]="Iaereport.terminaux.length >= 5">
+                                        <i class="ki-duotone ki-plus fs-2 me-2"></i>
+                                        Add Terminal
+                                    </button>
+                                    <small *ngIf="Iaereport.terminaux.length >= 5" class="text-muted d-block mt-1">
+                                        Maximum 5 terminals allowed
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
+        
         <div class="modal-footer flex-center">
-            <button type="reset" id="kt_modal_update_customer_cancel" class="btn btn-light me-3" (click)="modal.dismiss('cancel')">
+            <button type="reset" 
+                    id="kt_modal_update_customer_cancel" 
+                    class="btn btn-light me-3" 
+                    (click)="modal.dismiss('cancel')">
                 Discard
             </button>
-            <button type="submit" id="kt_modal_update_customer_submit" class="btn btn-primary" [attr.data-kt-indicator]="isLoading ? 'on' : 'off'">
+            <button type="submit" 
+                    id="kt_modal_update_customer_submit" 
+                    class="btn btn-primary" 
+                    [disabled]="myForm.invalid"
+                    [attr.data-kt-indicator]="isLoading ? 'on' : 'off'">
                 <span class="indicator-label">
                     {{ Iaereport.id ? 'Update' : 'Save' }}
                 </span>

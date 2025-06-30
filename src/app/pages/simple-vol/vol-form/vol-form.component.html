@@ -1,0 +1,161 @@
+<div class="card shadow-sm">
+    
+  <div class="card-body">
+    <form [formGroup]="form" (ngSubmit)="submit()">
+      <div class="row g-3">
+        <!-- Section Compagnie & Code -->
+        <div class="col-12">
+          <h6 class="border-bottom pb-2 mb-3 text-primary">
+            <i class="fas fa-info-circle me-2"></i>Informations générales
+          </h6>
+        </div>
+        
+        <!-- Compagnie -->
+        <div class="col-md-6">
+          <label class="form-label fw-bold">Compagnie aérienne</label>
+          <select class="form-select" formControlName="compagnieId">
+            <option value="" disabled selected>Sélectionnez une compagnie</option>
+            <option *ngFor="let c of compagnies" [value]="c.id">{{ c.nom }}</option>
+          </select>
+          <div class="form-text">Sélectionnez la compagnie opérant ce vol</div>
+        </div>
+
+        <!-- Code du vol -->
+        <div class="col-md-6">
+          <label class="form-label fw-bold">Code du vol</label>
+          <input class="form-control" formControlName="code" placeholder="Ex: AF1234" />
+          <div class="form-text">Code unique identifiant le vol</div>
+        </div>
+
+        <!-- Section Départ -->
+        <div class="col-12 mt-4">
+          <h6 class="border-bottom pb-2 mb-3 text-primary">
+            <i class="fas fa-plane-departure me-2"></i>Départ
+          </h6>
+        </div>
+        
+        <!-- Aéroport Départ -->
+        <div class="col-md-6">
+          <label class="form-label fw-bold">Aéroport de départ</label>
+          <select class="form-select" formControlName="aeroportDepartId" (change)="onDepartAeroportChange($event)">
+            <option value="" disabled selected>Sélectionnez un aéroport</option>
+            <option *ngFor="let aeroport of aeroports" [value]="aeroport.id">{{ aeroport.codeIATA }}</option>
+          </select>
+        </div>
+
+        <!-- Terminal Départ -->
+        <div class="col-md-6">
+          <label class="form-label fw-bold">Terminal de départ</label>
+          <select class="form-select" formControlName="terminalDepartId">
+            <option value="" disabled selected>Sélectionnez un terminal</option>
+            <option *ngFor="let terminal of terminauxDepart" [value]="terminal.id">{{ terminal.nom }}</option>
+          </select>
+        </div>
+
+        <!-- Heures Départ -->
+        <div class="col-md-6">
+          <label class="form-label fw-bold">Heure de départ planifiée</label>
+          <input type="datetime-local" class="form-control" formControlName="heurePlanifieeDepart" />
+        </div>
+        <div class="col-md-6">
+          <label class="form-label fw-bold">Heure de départ réelle</label>
+          <input type="datetime-local" class="form-control" formControlName="heureReelleDepart" />
+        </div>
+
+        <!-- Section Arrivée -->
+        <div class="col-12 mt-4">
+          <h6 class="border-bottom pb-2 mb-3 text-primary">
+            <i class="fas fa-plane-arrival me-2"></i>Arrivée
+          </h6>
+        </div>
+        
+        <!-- Aéroport Arrivée -->
+        <div class="col-md-6">
+          <label class="form-label fw-bold">Aéroport d'arrivée</label>
+          <select class="form-select" formControlName="aeroportArriveeId" (change)="onArriveeAeroportChange($event)">
+            <option value="" disabled selected>Sélectionnez un aéroport</option>
+            <option *ngFor="let aeroport of aeroports" [value]="aeroport.id">{{ aeroport.codeIATA }}</option>
+          </select>
+        </div>
+
+        <!-- Terminal Arrivée -->
+        <div class="col-md-6">
+          <label class="form-label fw-bold">Terminal d'arrivée</label>
+          <select class="form-select" formControlName="terminalArriveeId">
+            <option value="" disabled selected>Sélectionnez un terminal</option>
+            <option *ngFor="let terminal of terminauxArrivee" [value]="terminal.id">{{ terminal.nom }}</option>
+          </select>
+        </div>
+
+        <!-- Heures Arrivée -->
+        <div class="col-md-6">
+          <label class="form-label fw-bold">Heure d'arrivée planifiée</label>
+          <input type="datetime-local" class="form-control" formControlName="heurePlanifieeArrivee" />
+        </div>
+        <div class="col-md-6">
+          <label class="form-label fw-bold">Heure d'arrivée réelle</label>
+          <input type="datetime-local" class="form-control" formControlName="heureReelleArrivee" />
+        </div>
+
+        <!-- Section complémentaire -->
+        <div class="col-12 mt-4">
+          <h6 class="border-bottom pb-2 mb-3 text-primary">
+            <i class="fas fa-info-circle me-2"></i>Informations complémentaires
+          </h6>
+        </div>
+        
+        <!-- Aéroport d'Escale -->
+        <div class="col-md-6">
+          <label class="form-label fw-bold">Aéroport d'escale (facultatif)</label>
+          <select class="form-select" formControlName="aeroportEscaleId">
+            <option [value]="null">Aucun aéroport d'escale</option>
+            <option *ngFor="let a of aeroports" [value]="a.id">{{ a.nom }}</option>
+          </select>
+        </div>
+
+        <!-- Avion -->
+        <div class="col-md-6">
+          <label class="form-label fw-bold">Avion</label>
+          <select class="form-select" formControlName="avionId">
+            <option value="" disabled selected>Sélectionnez un avion</option>
+            <option *ngFor="let a of avions" [value]="a.id">{{ a.constructeur }} - {{ a.modele }}</option>
+          </select>
+        </div>
+
+        <!-- Statut / Type / Commentaires -->
+         <div class="col-md-4">
+          <label class="form-label fw-bold">Statut du vol</label>
+          <select class="form-select" formControlName="statutVol">
+            <option value="PLANIFIER">Programmé (SCHEDULED)</option>
+            <option value="ANNULER">Annulé (CANCELLED)</option>
+            <option value="RETARDE">Retardé (DELAYED)</option>
+            <option value="ARRIVER">Arrivé (ARRIVED)</option>
+          </select>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label fw-bold">Type de vol</label>
+          <select class="form-select" formControlName="typeVol">
+            <option value="CHARTER">International</option>
+            <option value="REGULIER">Regulier</option>
+            <option value="CARGO">Cargo</option>
+            <option value="MEDICAL">Medical</option>
+            <option value="PRIVE">Privé</option>
+          </select>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label fw-bold">Commentaires</label>
+          <input type="text" class="form-control" formControlName="commentaires" placeholder="Notes supplémentaires..." />
+        </div>
+      </div>
+
+      <div class="mt-4 d-flex justify-content-between">
+        <button type="button" class="btn btn-outline-secondary" (click)="resetForm()">
+          <i class="fas fa-eraser me-2"></i>Réinitialiser
+        </button>
+        <button type="submit" class="btn btn-primary">
+          <i class="fas fa-save me-2"></i>Enregistrer le vol
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

@@ -99,6 +99,8 @@ initializeTable(): void {
 
     ajax: (dataTablesParameters: any, callback) => {
       this.apiService.getAllCompagnies().subscribe(resp => {
+                //  console.log('volsss',resp)
+
         callback({
           data: resp,
           recordsTotal: resp.length,

@@ -66,6 +66,10 @@ const Routing: Routes = [
      path: 'apps/serievols',
      loadChildren: () => import('./vols/vols.module').then((m) => m.VolsModule),
    },
+     {
+     path: 'apps/volsimple',
+     loadChildren: () => import('./simple-vol/simple-vol.module').then((m) => m.SimpleVolModule),
+   },
   {
     path: '',
     redirectTo: '/dashboard',

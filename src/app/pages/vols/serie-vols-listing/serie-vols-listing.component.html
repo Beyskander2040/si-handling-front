@@ -15,7 +15,7 @@
     </div>
 
     <div class="card-body pt-0">
-        <app-crud [datatableConfig]="datatableConfig" route="/apps/serievols" (deleteEvent)="delete($event)" (editEvent)="edit($event)" (createEvent)="create()" [reload]="reloadEvent" [modal]="formModal"></app-crud>
+        <app-crud [datatableConfig]="datatableConfig" route="/apps/serievols" (deleteEvent)="delete($event)" (editEvent)="edit($event)" (createEvent)="create()" (detailEvent)="onDetail($event)" [reload]="reloadEvent" [modal]="formModal"></app-crud>
     </div>
 </div>
 

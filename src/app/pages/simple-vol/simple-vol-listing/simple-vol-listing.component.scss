@@ -1,0 +1,22 @@
+.status-badge-large {
+  font-size: 1rem;
+  min-width: 120px;
+  transition: all 0.2s ease;
+}
+
+.emoji-large {
+  font-size: 1.3em;
+  line-height: 1;
+}
+
+.status-text {
+  font-size: 0.95rem;
+  font-weight: 500;
+  letter-spacing: 0.3px;
+}
+
+/* Animation au survol */
+.status-badge-large:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(0,0,0,0.08);
+}

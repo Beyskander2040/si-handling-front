@@ -84,23 +84,7 @@ toggleEditMode(): void {
 
 cancelEdit(): void {
   this.editMode = false;
-  // Add logic to revert changes if needed
 }
-
-// getLogoUrl(filename: string): void {
-//   this.apiService.getLogo(filename).subscribe(blob => {
-//     const reader = new FileReader();
-//     reader.onload = () => {
-//       this.logoUrl = reader.result as string;
-//       console.log('Logo chargé après refresh:', this.logoUrl);
-//     };
-//     reader.readAsDataURL(blob);
-//   }, error => {
-//     console.error('Erreur lors du chargement du logo', error);
-//   });
-// }
-
-
 addContact() {
   this.Icomagnie.contacts.push({ nom: '', fonction: '', email: '', telephone: '' });
 }

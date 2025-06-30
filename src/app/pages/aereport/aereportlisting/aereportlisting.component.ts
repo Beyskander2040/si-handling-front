@@ -1,7 +1,7 @@
 import { AfterViewInit, ChangeDetectorRef, Component, EventEmitter, OnInit, TemplateRef, ViewChild } from '@angular/core';
 import { SwalComponent } from '@sweetalert2/ngx-sweetalert2';
 import { SweetAlertOptions } from 'sweetalert2';
-import { AererportservicetestService, AeroportDTO } from '../Service/aererportservicetest.service';
+import { AererportservicetestService, AeroportDTO, TerminalDTO } from '../Service/aererportservicetest.service';
 import { FormControl, NgForm } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Config } from 'datatables.net';
@@ -38,14 +38,23 @@ export class AereportlistingComponent implements   OnInit, AfterViewInit{
     datatableConfig: Config = {};
     reloadEvent: EventEmitter<boolean> = new EventEmitter();
     @ViewChild('formModal') formModal: TemplateRef<any>;
-    Iaereport: AeroportDTO = { id: 0, nom: '',codeIATA:'',ville:'',pays:""};
-    isBasicInfoCollapsed = false;
+Iaereport: AeroportDTO = {
+  id: null,
+  nom: '',
+  codeIATA: '',
+  ville: '',
+  pays: '',
+  terminaux: [{ id: null, nom: '' }]
+};  terminaux: TerminalDTO[];
+
+  isBasicInfoCollapsed = false;
   isCapacityCollapsed = false;
   isPerformanceCollapsed = false;
   isDimensionsCollapsed = false;
   isEngineCollapsed = false;
   isStatusCollapsed = false;
   isLocationCollapsed=false;
+  isTerminalsCollapsed=false;
 isCoordinatesCollapsed=false;
 statusCollapse=false;
 @ViewChild('basicInfoCollapse') basicInfoCollapse!: NgbCollapse;
@@ -87,7 +96,15 @@ initializeTable(): void {
         data: 'pays',
         className: 'text-start'
       },
-
+{
+  title: 'Terminaux',
+  data: 'terminaux',
+  className: 'text-start',
+  render: (data) => {
+    if (!data || data.length === 0) return '-';
+    return data.map((t: any) => `<span class="badge badge-light-info me-1">${t.nom}</span>`).join('');
+  }
+}
    
    ]}
 }
@@ -97,7 +114,19 @@ onSubmit(event: Event, myForm: NgForm) {
       if (myForm && myForm.invalid) {
         return;
       }
-    
+      if (!this.Iaereport.terminaux || 
+        this.Iaereport.terminaux.length === 0 || 
+        this.Iaereport.terminaux.some(t => !t.nom?.trim())) {
+      this.showAlert({
+        icon: 'error',
+        title: 'Erreur',
+        text: 'Veuillez renseigner au moins un terminal valide'
+      });
+      return;
+    }
+      this.Iaereport.terminaux = this.Iaereport.terminaux
+      .filter(t => t.nom?.trim() !== '');
+
       this.isLoading = true;
     
       const successAlert: SweetAlertOptions = {
@@ -163,11 +192,20 @@ const createFn = () => {
     });
   }
 create() {
-   this.Iaereport={ id: null, nom: '',codeIATA:'',ville:'',pays:""};
+  this.Iaereport = {
+    id: null,
+    nom: '',
+    codeIATA: '',
+    ville: '',
+    pays: '',
+    terminaux: [{ id: null, nom: '' }]
+  };
 }
-delete($event: number) {
-throw new Error('Method not implemented.');
-}
+  delete(id: number) {
+    this.apiService.deleteAeroport(id).subscribe(() => {
+      this.reloadEvent.emit(true);
+    });
+  }
 extractText(obj: any): string {
       var textArray: string[] = [];
   
@@ -206,6 +244,25 @@ extractText(obj: any): string {
     this.noticeSwal.fire();
   }
 
+addTerminal(): void {
+  // Initialisation garantie
+  if (!this.Iaereport.terminaux) {
+    this.Iaereport.terminaux = [];
+  }
+  this.Iaereport.terminaux.push({ id: null, nom: '' });
+}
+
+// Supprimer un terminal
+removeTerminal(index: number): void {
+  if (this.Iaereport.terminaux && this.Iaereport.terminaux.length > 1) {
+    this.Iaereport.terminaux.splice(index, 1);
+  }
+}
+ initTerminals() {
+    if (!this.Iaereport.terminaux || this.Iaereport.terminaux.length === 0) {
+      this.Iaereport.terminaux = [{ id: null, nom: '' }];
+    }
+  }
 
 
 }

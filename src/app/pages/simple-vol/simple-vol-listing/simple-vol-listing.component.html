@@ -1,0 +1,49 @@
+<div class="card-header border-0 pt-6">
+  <!-- <form [formGroup]="filterForm" (ngSubmit)="applyFilter()" class="mb-3">
+  <input type="date" formControlName="dateDepart" />
+  <select formControlName="aeroportDepart">
+    <option value="">Tous</option>
+    <option *ngFor="let aero of aeroports" [value]="aero.id">{{aero.nom}}</option>
+  </select>
+  <select formControlName="aeroportArrivee">
+    <option value="">Tous</option>
+    <option *ngFor="let aero of aeroports" [value]="aero.id">{{aero.nom}}</option>
+  </select>
+  <input type="text" placeholder="Code vol" formControlName="codeVol" />
+  <input type="time" formControlName="heureDepart" />
+  <button type="submit" class="btn btn-primary">Filtrer</button>
+  <button type="button" class="btn btn-secondary" (click)="resetFilter()">Réinitialiser</button>
+</form>
+
+<table id="datatable" class="display" style="width:100%">
+  <thead>
+    <tr>
+      <th>Code Vol</th>
+      <th>Compagnie</th>
+      <th>Aéroport Départ</th>
+      <th>Aéroport Arrivée</th>
+      <th>Avion</th>
+      <th>Horaires</th>
+      <th>Statut</th>
+      <th>Commentaires</th>
+      <th>Actions</th>
+    </tr>
+  </thead>
+</table> -->
+
+
+        <div class="card-title">
+            <div class="d-flex align-items-center position-relative my-1">
+            </div>
+        </div>
+        <div class="card-toolbar">
+            <div class="d-flex justify-content-end">
+                <button type="button" class="btn btn-primary" data-action="create" (click)="create()">
+                          Ajouter une vol                </button>
+            </div>
+        </div>
+    </div>
+       <div class="card-body pt-0">
+        <app-crud [datatableConfig]="datatableConfig" route="apps/volsimple"  (detailEvent)="onDetail($event)" [reload]="reloadEvent" [modal]="formModal"></app-crud>
+    </div>
+ 

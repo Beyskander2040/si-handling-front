@@ -1,0 +1,32 @@
+<div *ngIf="isLoading">Chargement...</div>
+
+<div *ngIf="!isLoading && serieVolDetails">
+  <h2>Détails de la série de vol</h2>
+  <p><strong>Code Vol :</strong> {{ serieVolDetails.codeVol }}</p>
+  <p><strong>Compagnie :</strong> {{ serieVolDetails.compagnie }}</p>
+  <p><strong>Aéroport Départ :</strong> {{ serieVolDetails.aeroportDepart }}</p>
+  <p><strong>Aéroport Arrivée :</strong> {{ serieVolDetails.aeroportArrivee }}</p>
+  <p><strong>Avion :</strong> {{ serieVolDetails.avion }}</p>
+
+  <h3>Vols programmés :</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Départ</th>
+        <th>Arrivée</th>
+        <th>Statut</th>
+        <th>Accompli</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let vol of serieVolDetails.vols">
+        <td>{{ vol.id }}</td>
+        <td>{{ vol.heurePlanifieeDepart | date: 'short' }}</td>
+        <td>{{ vol.heurePlanifieeArrivee | date: 'short' }}</td>
+        <td>{{ vol.statutVol }}</td>
+        <td>{{ vol.accompli ? '✅' : '❌' }}</td>
+      </tr>
+    </tbody>
+  </table>
+</div>

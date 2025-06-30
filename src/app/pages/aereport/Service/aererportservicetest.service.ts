@@ -9,6 +9,11 @@ export interface AeroportDTO {
   codeIATA: string;
   ville: string;
   pays: string;
+  terminaux: TerminalDTO[];
+}
+export interface TerminalDTO {
+  id: number | null;
+  nom: string;
 }
 export interface DataTablesResponse {
     draw?: number;

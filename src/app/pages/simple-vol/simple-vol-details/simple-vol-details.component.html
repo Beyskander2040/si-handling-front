@@ -1,0 +1,281 @@
+<div class="container-fluid py-4">
+  <!-- Header Section -->
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <!-- Bouton Retour -->
+  <button class="btn btn-outline-primary" routerLink="/apps/volsimple">
+    <i class="fas fa-arrow-left me-2"></i> Retour
+  </button>
+  
+  <!-- Titre et code du vol -->
+  <div class="d-flex align-items-center gap-3">
+    <h2 class="mb-0 fw-bold">Détails du vol</h2>
+    <span class="badge bg-primary fs-6 px-3 py-2">
+      <i class="fas fa-plane me-2"></i>{{ vol?.code }}
+    </span>
+  </div>
+  
+  <!-- Badge de statut -->
+ <div *ngIf="vol?.statutVol" class="status-badge">
+  <span
+    class="badge fs-6 px-3 py-2"
+    [ngClass]="{
+      'bg-success': vol?.statutVol === statutVols.ARRIVER,
+      'bg-warning': vol?.statutVol === statutVols.RETARDE,
+      'bg-danger': vol?.statutVol === statutVols.ANNULER,
+      'bg-info': vol?.statutVol === statutVols.PARTI,
+      'bg-primary': vol?.statutVol === statutVols.PLANIFIER
+    }"
+  >
+    <i class="fas fa-circle me-2"></i>
+{{ vol?.statutVol ? getStatutLabel(vol?.statutVol) : 'Statut inconnu' }}
+  </span>
+</div>
+
+</div>
+
+  <!-- Main Card -->
+  <div class="card shadow-lg border-0 rounded-3">
+    <!-- Airline Header -->
+    <div class="airline-header p-4 bg-light rounded-top-3">
+      <div class="d-flex align-items-center gap-4">
+        <div class="airline-logo-container bg-white p-2 rounded-3 shadow-sm">
+          <img *ngIf="logoUrl" 
+               [src]="logoUrl" 
+               class="airline-logo large-logo"
+               alt="Logo compagnie"
+               (error)="logoUrl = null" />
+          <div *ngIf="!logoUrl" class="airline-logo-fallback text-primary">
+            <i class="fas fa-plane"></i>
+          </div>
+        </div>
+        <div>
+          <h3 class="mb-2">{{ vol?.compagnie?.nom }}</h3>
+          <div class="flight-route-badge">
+            <span class="departure-badge">
+              <i class="fas fa-plane-departure me-2"></i>
+              {{ vol?.aeroportDepart?.codeIATA }}
+            </span>
+            <i class="fas fa-arrow-right mx-3 text-muted"></i>
+            <span class="arrival-badge">
+              <i class="fas fa-plane-arrival me-2"></i>
+              {{ vol?.aeroportArrivee?.codeIATA }}
+            </span>
+            
+          </div>
+           <div>
+           <p class="mb-1 fw-bold" style="font-size: 1.3rem">
+            Date du vol : {{ vol?.heurePlanifieeDepart | date:'yyyy/MM/dd' }}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card-body p-0">
+      <div class="row g-0">
+        <!-- Left Column -->
+        <div class="col-lg-7 p-4">
+          <!-- Flight Timeline -->
+          <div class="card mb-4 border-0 shadow-sm">
+            <div class="card-header bg-white border-bottom py-3">
+              <h5 class="mb-0 fw-bold text-primary">
+                <i class="fas fa-route me-2"></i> Itinéraire et horaires
+              </h5>
+            </div>
+            <div class="card-body">
+              <div class="flight-timeline">
+                <!-- Departure -->
+                <div class="timeline-item">
+                  <div class="timeline-point bg-primary">
+                    <i class="fas fa-plane-departure text-white"></i>
+                  </div>
+                  <div class="timeline-content">
+                    <div class="d-flex justify-content-between align-items-start">
+                      <div class="ms-3">
+                        <h6 class="fw-bold mb-2 text-primary">Départ</h6>
+                        <p class="mb-1 fw-bold" style="font-size: 1.5rem">{{ vol?.aeroportDepart?.nom }}</p>
+                      <p class="text-muted mb-1 fs-6">
+                      <i class="fas fa-map-marker-alt me-1"></i>
+                            {{ vol?.aeroportDepart?.ville }}, {{ vol?.aeroportDepart?.pays }}
+                        </p>
+                        <p class="text-muted small">Terminal : {{ vol?.terminalDepart?.nom }}</p>
+                        <p class="text-muted small">Jour de depart : {{ vol?.heurePlanifieeDepart | date:'yyyy/MM/dd' }}</p>
+
+                      </div>
+                      <div class="text-end">
+                        <div class="badge bg-primary text-white fs-6 mb-1">
+                       planifiée:   {{ vol?.heurePlanifieeDepart | date:'HH:mm' }}
+                        </div>
+                        <div *ngIf="vol?.heureReelleDepart" class="badge bg-light text-dark fs-6">
+                          Réel: {{ vol?.heureReelleDepart | date:'HH:mm' }}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="timeline-line bg-primary"></div>
+
+                <!-- Arrival -->
+                <div class="timeline-item">
+                  <div class="timeline-point bg-primary">
+                    <i class="fas fa-plane-arrival text-white"></i>
+                  </div>
+                  <div class="timeline-content">
+                    <div class="d-flex justify-content-between align-items-start">
+                      <div class="ms-3">
+                        <h6 class="fw-bold mb-2 text-primary">Arrivée</h6>
+                        <p class="mb-1 fw-bold" style="font-size: 1.5rem">{{ vol?.aeroportArrivee?.nom }}</p>
+                       <p class="text-muted mb-1 fs-6">
+    <i class="fas fa-map-marker-alt me-1"></i>
+    {{ vol?.aeroportArrivee?.ville }}, {{ vol?.aeroportArrivee?.pays }}
+  </p>
+                        <p class="text-muted small">Terminal : {{ vol?.terminalArrivee?.nom }}</p>
+                        <p class="text-muted small">Jour d'arrive : {{ vol?.heurePlanifieeArrivee | date:'yyyy/MM/dd' }}</p>
+
+                      </div>
+                      <div class="text-end">
+                        <div class="badge bg-primary text-white fs-6 mb-1">
+                        planifiée:  {{ vol?.heurePlanifieeArrivee | date:'HH:mm' }}
+                        </div>
+                        <div *ngIf="vol?.heureReelleArrivee" class="badge bg-light text-dark fs-6">
+                          Réel: {{ vol?.heureReelleArrivee | date:'HH:mm' }}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Escale -->
+                <div *ngIf="vol?.aeroportEscale" class="timeline-item">
+                  <div class="timeline-point bg-warning">
+                    <i class="fas fa-plane text-white"></i>
+                  </div>
+                  <div class="timeline-content">
+                    <div class="ms-3">
+                      <h6 class="fw-bold mb-2 text-warning">Escale</h6>
+                      <p class="mb-1 fw-semibold">{{ vol?.aeroportEscale?.nom }}</p>
+                      <p class="text-muted small mb-0">
+                        {{ vol?.aeroportEscale?.ville }}, {{ vol?.aeroportEscale?.pays }}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+          </div>
+
+          <!-- Flight Details -->
+          <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white border-bottom py-3">
+              <h5 class="mb-0 fw-bold text-primary">
+                <i class="fas fa-info-circle me-2"></i> Détails techniques
+              </h5>
+            </div>
+            <div class="card-body">
+              <div class="row">
+                <div class="col-md-6 mb-3">
+                  <label class="form-label text-muted small mb-1">Type de vol</label>
+                  <p class="fw-bold">{{ vol?.typeVol || 'Non spécifié' }}</p>
+                </div>
+                <div class="col-md-6 mb-3">
+                  <label class="form-label text-muted small mb-1">Série</label>
+                  <p class="fw-bold">{{ vol?.serieVol?.codeVol || 'Non spécifié'}}</p>
+                </div>
+                <div class="col-12 mb-3">
+                  <label class="form-label text-muted small mb-1">Statut</label>
+                 <p class="fw-bold">{{ vol?.statutVol || 'Non spécifié' }}</p>
+
+                </div>
+                <div class="col-12">
+                  <label class="form-label text-muted small mb-1">Commentaires</label>
+                  <p class="fw-bold">{{ vol?.commentaires || 'Aucun commentaire' }}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column -->
+        <div class="col-lg-5 bg-light p-4">
+          <!-- Aircraft Info -->
+          <div class="card mb-4 border-0 shadow-sm">
+            <div class="card-header bg-white border-bottom py-3">
+              <h5 class="mb-0 fw-bold text-primary">
+                <i class="fas fa-plane me-2"></i> Avion
+              </h5>
+            </div>
+            <div class="card-body">
+              <div class="d-flex align-items-center">
+                <div class="aircraft-icon me-3">
+                  <i class="fas fa-plane text-primary"></i>
+                </div>
+                <div>
+                  <h4 class="mb-1">{{ vol?.avion?.constructeur }} {{ vol?.avion?.modele }}</h4>
+                  <div class="d-flex gap-4 mt-3">
+                    <div>
+                      <p class="text-muted small mb-1">Type</p>
+                      <p class="fw-semibold">{{ vol?.avion?.codeType }}</p>
+                    </div>
+                    <div>
+                      <p class="text-muted small mb-1">Capacité</p>
+                      <p class="fw-semibold">{{ vol?.avion?.capacitePassagers }} </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Actions -->
+          <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white border-bottom py-3">
+              <h5 class="mb-0 fw-bold text-primary">
+                <i class="fas fa-bolt me-2"></i> Actions
+              </h5>
+            </div>
+            <div class="card-body">
+              <div class="d-grid gap-2">
+     <button class="btn btn-primary" (click)="goToEdit(vol?.id)">
+  <i class="fas fa-edit me-2"></i> Modifier le vol
+</button>
+<button class="btn btn-danger btn-sm" (click)="onDeleteVol(vol?.id)">
+  <i class="fas fa-trash-alt"></i> Supprimer
+</button>
+        <div class="dropdown">
+        <button
+          class="btn btn-secondary dropdown-toggle"
+          type="button"
+          id="dropdownStatusButton"
+          data-bs-toggle="dropdown"
+          aria-expanded="false"
+        >
+          Changer le statut
+        </button>
+        <ul class="dropdown-menu" aria-labelledby="dropdownStatusButton">
+          <li
+            *ngFor="let key of statutKeys"
+            [class.disabled]="vol?.statutVol === statutEnum[key]"
+          >
+            <a
+              class="dropdown-item"
+              (click)="
+                vol?.statutVol !== statutEnum[key] && changerStatutVol(statutEnum[key])
+              "
+              [class.text-muted]="vol?.statutVol === statutEnum[key]"
+            >
+              <i class="fas me-2" [ngClass]="statusMap[statutEnum[key]].icon"></i>
+              {{ statusMap[statutEnum[key]].label }}
+            </a>
+          </li>
+        </ul>
+      </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
