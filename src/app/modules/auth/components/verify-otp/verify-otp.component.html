@@ -1,0 +1,9 @@
+<form [formGroup]="otpForm" (ngSubmit)="verifyOtp()">
+  <h2>Vérification OTP</h2>
+
+  <div *ngIf="errorMessage" class="alert alert-danger">{{ errorMessage }}</div>
+
+  <label>Code OTP:</label>
+  <input type="text" formControlName="otp" class="form-control" />
+  <button type="submit" class="btn btn-primary" [disabled]="otpForm.invalid">Vérifier</button>
+</form>

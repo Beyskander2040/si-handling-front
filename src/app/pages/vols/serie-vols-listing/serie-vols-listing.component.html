@@ -1,0 +1,106 @@
+<div class="card">
+    <div class="card-header border-0 pt-6">
+        <div class="card-title">
+            <div class="d-flex align-items-center position-relative my-1">
+                <span class="svg-icon svg-icon-2 position-absolute ms-4">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+                        <rect opacity="0.5" x="17.0365" y="15.1223" width="8.15546" height="2" rx="1" transform="rotate(45 17.0365 15.1223)" fill="currentColor"></rect>
+                        <path d="M11 19C6.55556 19 3 15.4444 3 11C3 6.55556 6.55556 3 11 3C15.4444 3 19 6.55556 19 11C19 15.4444 15.4444 19 11 19ZM11 5C7.53333 5 5 7.53333 5 11C5 14.4667 7.53333 17 11 17C14.4667 17 17 14.4667 17 11C17 7.53333 14.4667 5 11 5Z" fill="currentColor"></path>
+                    </svg>
+                </span>
+                <input type="text" data-action="filter" class="form-control form-control-solid w-250px ps-12" placeholder="Rechercher des séries de vols...">
+            </div>
+        </div>
+        <div class="card-toolbar">
+            <div class="d-flex justify-content-end gap-4">
+                <button type="button" class="btn btn-primary d-flex align-items-center" routerLink="create">
+                    <span class="svg-icon svg-icon-2 me-2">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+                            <rect opacity="0.5" x="11" y="18" width="12" height="2" rx="1" transform="rotate(-90 11 18)" fill="currentColor"></rect>
+                            <rect x="6" y="11" width="12" height="2" rx="1" fill="currentColor"></rect>
+                        </svg>
+                    </span>
+                    Ajouter Série Vol
+                </button>
+                
+                <div class="dropdown">
+                                        <button class="btn btn-secondary d-flex align-items-center" data-bs-toggle="modal" data-bs-target="#importModal">
+  <span class="svg-icon svg-icon-2 me-2">
+    <!-- Icône Import -->
+    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none">
+      <path opacity="0.3" d="M19 22H5..." fill="currentColor" />
+      <path d="M15 8H20..." fill="currentColor" />
+    </svg>
+  </span>
+  Importer SLOTX
+</button>
+                    <div class="dropdown-menu dropdown-menu-end p-4 w-300px" aria-labelledby="importDropdown">
+                        <h5 class="mb-3">Importer série de vols</h5>
+                        
+    
+                        <div *ngIf="importStatus" class="alert alert-{{importStatus.includes('succès') ? 'success' : 'danger'}} mt-3 mb-0 p-2">
+                            {{ importStatus }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+<!-- MODALE IMPORT -->
+<div class="modal fade" id="importModal" tabindex="-1" aria-labelledby="importModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="importModalLabel">Importer une série de vols</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+      </div>
+      <div class="modal-body">
+        <!-- Sélection de l'aéroport -->
+        <div class="mb-3">
+          <label for="aereportSelect" class="form-label">Aéroport d’arrivée</label>
+          <select id="aereportSelect" class="form-select" [(ngModel)]="selectedAereportId">
+            <option [ngValue]="null">-- Choisir --</option>
+            <option *ngFor="let aer of aereports" [ngValue]="aer.id">
+              {{ aer.nom }} ({{ aer.codeIATA }})
+            </option>
+          </select>
+        </div>
+
+        <!-- Choix du fichier Excel -->
+        <div class="mb-3">
+          <label for="fileInput" class="form-label">Fichier Excel (.xlsx)</label>
+        <label for="fileInput" class="form-label">Fichier Excel (.xlsx)</label>
+        <input type="file" class="form-control" id="fileInput" (change)="onFileSelected($event)" accept=".xlsx">
+         </div>
+
+        <!-- Message d’erreur ou de succès -->
+        <div *ngIf="importStatus" class="alert mt-2"
+             [ngClass]="{'alert-success': importStatus.includes('succès'), 'alert-danger': !importStatus.includes('succès')}">
+          {{ importStatus }}
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+        <button type="button" class="btn btn-primary" (click)="onImport()" [disabled]="!selectedAereportId || !selectedFile">
+          Importer
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+    <div class="card-body pt-0">
+        <app-crud 
+            [datatableConfig]="datatableConfig" 
+            route="/apps/serievols" 
+            (deleteEvent)="delete($event)" 
+            (editEvent)="edit($event)" 
+            (createEvent)="create()" 
+            (detailEvent)="onDetail($event)" 
+            [reload]="reloadEvent" 
+            [modal]="formModal">
+        </app-crud>
+    </div>
+
+</div>

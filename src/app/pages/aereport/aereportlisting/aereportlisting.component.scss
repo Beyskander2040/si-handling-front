@@ -1,0 +1,13 @@
+/* Ajoutez ceci à votre fichier CSS */
+.terminal-input-group {
+  transition: all 0.3s ease;
+}
+
+.btn-terminal-remove {
+  opacity: 0.7;
+  transition: opacity 0.2s;
+}
+
+.btn-terminal-remove:hover {
+  opacity: 1;
+}

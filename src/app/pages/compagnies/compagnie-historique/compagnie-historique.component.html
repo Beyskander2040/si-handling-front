@@ -1,0 +1,93 @@
+<div class="container-fluid py-4">
+  <!-- Header with back button and title -->
+  <div class="d-flex align-items-center mb-4">
+    <!-- <button class="btn btn-icon btn-light-primary me-3" routerLink="/apps/companies"> -->
+      <!-- <i class="fas fa-arrow-left"></i>
+    </button> -->
+    <h2 class="mb-0"> Historique de Modification </h2>
+    <div class="ms-auto">
+      <!-- <button class="btn btn-sm btn-outline-secondary" (click)="exportToCSV()"> -->
+        <!-- <i class="fas fa-download me-2"></i>Export -->
+      <!-- </button> -->
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="loading" class="text-center py-5">
+    <div class="spinner-border text-primary" style="width: 3rem; height: 3rem;" role="status">
+      <span class="visually-hidden">Loading...</span>
+    </div>
+    <p class="mt-3 text-muted">Loading history...</p>
+  </div>
+
+  <!-- Error State -->
+  <div *ngIf="errorMessage" class="alert alert-danger alert-dismissible fade show">
+    {{ errorMessage }}
+    <button type="button" class="btn-close" (click)="errorMessage = ''"></button>
+  </div>
+
+  <!-- Timeline View (Alternative to Table) -->
+  <div *ngIf="!loading && historique.length > 0" class="timeline-container">
+    <div *ngFor="let mod of historique" class="timeline-item">
+      <div class="timeline-badge" [ngClass]="{
+        'bg-success': mod.operation === 'CREATE',
+        'bg-warning': mod.operation === 'UPDATE',
+        'bg-danger': mod.operation === 'DELETE'
+      }">
+        <i [ngClass]="{
+          'fas fa-plus': mod.operation === 'CREATE',
+          'fas fa-pen': mod.operation === 'UPDATE',
+          'fas fa-trash': mod.operation === 'DELETE'
+        }"></i>
+      </div>
+      <div class="timeline-content card">
+        <div class="card-header bg-transparent">
+          <div class="d-flex justify-content-between align-items-center">
+            <h6 class="mb-0 fw-bold">{{ mod.dateModification | date: 'medium' }}</h6>
+            <span class="badge" [ngClass]="{
+              'bg-success': mod.operation === 'CREATE',
+              'bg-warning text-dark': mod.operation === 'UPDATE',
+              'bg-danger': mod.operation === 'DELETE'
+            }">
+              {{ mod.operation }}
+            </span>
+          </div>
+    <div class="d-flex align-items-center mt-2">
+  <i class="fas fa-user-circle me-2 text-muted"></i>
+  <span class="text-primary fw-medium"> Modifier par : {{ mod.auteur || 'System' }}</span>
+</div>
+     </div>
+ 
+        <div class="card-body">
+          <div class="row">
+            <div class="col-md-6">
+              <h6 class="text-muted mb-3">Before:</h6>
+              <div class="diff-container bg-light p-3 rounded">
+                <pre class="mb-0 text-danger">{{ formatJsonDiff(mod.avant) }}</pre>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <h6 class="text-muted mb-3">After:</h6>
+              <div class="diff-container bg-light p-3 rounded">
+                <pre class="mb-0 text-success">{{ formatJsonDiff(mod.apres) }}</pre>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Empty State -->
+  <div *ngIf="!loading && historique.length === 0" class="empty-state text-center py-5">
+    <div class="empty-state-icon">
+      <i class="fas fa-history fa-3x text-muted"></i>
+    </div>
+    <h4 class="mt-3">No history found</h4>
+    <p class="text-muted">This company has no modification history yet.</p>
+ 
+  </div>
+  <button class="btn btn-primary mt-3" routerLink="/apps/companies">
+      Back to Companies List
+    </button>
+</div>

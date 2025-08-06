@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { DashboardComponent } from './dashboard.component';
 import { ModalsModule, WidgetsModule } from '../../_metronic/partials';
+import { AuthGuard } from 'src/app/modules/auth/services/auth.guard';
 
 @NgModule({
   declarations: [DashboardComponent],
@@ -12,6 +13,8 @@ import { ModalsModule, WidgetsModule } from '../../_metronic/partials';
       {
         path: '',
         component: DashboardComponent,
+        canActivate: [AuthGuard]
+
       },
     ]),
     WidgetsModule,

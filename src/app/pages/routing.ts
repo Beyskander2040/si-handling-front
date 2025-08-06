@@ -47,6 +47,30 @@ const Routing: Routes = [
     loadChildren: () => import('./permission/permission.module').then((m) => m.PermissionModule),
   },
   {
+    path: 'apps/profiles',
+    loadChildren: () => import('./profile/profile.module').then((m) => m.ProfileModule),
+  },
+  {
+    path: 'apps/companies',
+    loadChildren: () => import('./compagnies/compagnies.module').then((m) => m.CompagniesModule),
+  },
+    {
+    path: 'apps/typeAvion',
+    loadChildren: () => import('./type-avion/type-avion.module').then((m) => m.TypeAvionModule),
+  },
+    {
+    path: 'apps/Aereport',
+    loadChildren: () => import('./aereport/aereport.module').then((m) => m.AereportModule),
+  },
+     {
+     path: 'apps/serievols',
+     loadChildren: () => import('./vols/vols.module').then((m) => m.VolsModule),
+   },
+     {
+     path: 'apps/volsimple',
+     loadChildren: () => import('./simple-vol/simple-vol.module').then((m) => m.SimpleVolModule),
+   },
+  {
     path: '',
     redirectTo: '/dashboard',
     pathMatch: 'full',

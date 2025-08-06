@@ -1,0 +1,11 @@
+/* styles.css or styles.scss */
+.swal2-container {
+  z-index: 9999 !important;  /* High enough to override other elements */
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+.swal2-popup {
+  margin-top: 0 !important;
+  transform: none !important;
+}

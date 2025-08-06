@@ -1,0 +1,244 @@
+<div class="card">
+    <div class="card-header border-0 pt-6">
+        <div class="card-title">
+            <div class="d-flex align-items-center position-relative my-1">
+                <app-keenicon name="magnifier" class="fs-3 position-absolute ms-5"></app-keenicon>
+                <input type="text" data-action="filter" class="form-control form-control-solid w-250px ps-12" placeholder="Search Profiles">
+            </div>
+        </div>
+        <div class="card-toolbar">
+            <div class="d-flex justify-content-end">
+                <button type="button" class="btn btn-primary" data-action="create" (click)="create()">
+                          Ajouter Avion                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="card-body pt-0">
+        <app-crud [datatableConfig]="datatableConfig" route="/apps/typeAvion" (deleteEvent)="delete($event)" (editEvent)="edit($event)" (createEvent)="create()" [reload]="reloadEvent" [modal]="formModal"></app-crud>
+    </div>
+</div>
+
+<swal #noticeSwal [swalOptions]="swalOptions"></swal>
+
+<ng-template #formModal let-modal>
+    <form #myForm="ngForm" (ngSubmit)="onSubmit($event, myForm)">
+        <div class="modal-header">
+            <h4 class="modal-title" id="modal-basic-title">{{ Iavion.id ? 'Edit' : 'Create' }} Aircraft Profile</h4>
+            <button type="button" class="btn-close" aria-label="Close" (click)="modal.dismiss('Cross click')"></button>
+        </div>
+        <div class="modal-body">
+            <div class="d-flex flex-column scroll-y me-n7 pe-7 mw-650px" id="kt_modal_update_customer_scroll" 
+                 data-kt-scroll="true" data-kt-scroll-activate="{default: false, lg: true}" 
+                 data-kt-scroll-max-height="auto" data-kt-scroll-dependencies="#kt_modal_update_customer_header" 
+                 data-kt-scroll-wrappers="#kt_modal_update_customer_scroll"
+                 data-kt-scroll-offset="300px">
+                
+                <!-- Basic Information Section -->
+                <div class="fw-bold fs-3 rotate collapsible mb-7" data-bs-toggle="collapse" role="button" 
+                     (click)="basicInfoCollapse.toggle()" [attr.aria-expanded]="!isBasicInfoCollapsed" 
+                     aria-controls="basic_info_section">
+                    Basic Information
+                    <span class="ms-2 rotate-180">
+                        <i class="ki-duotone ki-down fs-3" [ngClass]="{ 'ki-up': !isBasicInfoCollapsed }"></i>
+                    </span>
+                </div>
+                
+                <div class="collapse show" #basicInfoCollapse="ngbCollapse" [(ngbCollapse)]="isBasicInfoCollapsed">
+                    <div class="row g-5 mb-7">
+                               <div class="col-md-6 fv-row">
+                            <label class="required fs-6 fw-semibold mb-2">immatriculation</label>
+                            <input type="text" class="form-control form-control-solid" 
+                                   name="immatriculation" [(ngModel)]="Iavion.immatriculation
+                                   " 
+                                   #codeType="ngModel" required>
+                        </div>
+                        <div class="col-md-6 fv-row">
+                            <label class="required fs-6 fw-semibold mb-2">Code Type</label>
+                            <input type="text" class="form-control form-control-solid" 
+                                   name="codeType" [(ngModel)]="Iavion.codeType" 
+                                   #codeType="ngModel" required>
+                        </div>
+                        
+                        
+                        <div class="col-md-6 fv-row">
+                            <label class="required fs-6 fw-semibold mb-2">Constructeur</label>
+                            <input type="text" class="form-control form-control-solid" 
+                                   name="constructeur" [(ngModel)]="Iavion.constructeur" 
+                                   #constructeur="ngModel" required>
+                        </div>
+                        
+                        <div class="col-md-6 fv-row">
+                            <label class="required fs-6 fw-semibold mb-2">Modéle</label>
+                            <input type="text" class="form-control form-control-solid" 
+                                   name="modele" [(ngModel)]="Iavion.modele" 
+                                   #modele="ngModel" required>
+                        </div>
+                        
+                        <div class="col-md-6 fv-row">
+                            <label class="required fs-6 fw-semibold mb-2"> Certification ICAO </label>
+                            <input type="text" class="form-control form-control-solid" 
+                                   name="certificationIcao" [(ngModel)]="Iavion.certificationIcao" 
+                                   #certificationIcao="ngModel" required>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Capacity Section -->
+                <div class="fw-bold fs-3 rotate collapsible mb-7" data-bs-toggle="collapse" role="button" 
+                     (click)="capacityCollapse.toggle()" [attr.aria-expanded]="!isCapacityCollapsed" 
+                     aria-controls="capacity_section">
+Capacité                    <span class="ms-2 rotate-180">
+                        <i class="ki-duotone ki-down fs-3" [ngClass]="{ 'ki-up': !isCapacityCollapsed }"></i>
+                    </span>
+                </div>
+                
+                <div class="collapse show" #capacityCollapse="ngbCollapse" [(ngbCollapse)]="isCapacityCollapsed">
+                    <div class="row g-5 mb-7">
+                        <div class="col-md-6 fv-row">
+                            <label class="required fs-6 fw-semibold mb-2">Capacité Passenger </label>
+                            <input type="number" class="form-control form-control-solid" 
+                                   name="capacitePassagers" [(ngModel)]="Iavion.capacitePassagers" 
+                                   #capacitePassagers="ngModel" required min="1">
+                        </div>
+                        
+                        <div class="col-md-6 fv-row">
+                            <label class="fs-6 fw-semibold mb-2"> Capacité Fret (tons)</label>
+                            <input type="number" class="form-control form-control-solid" 
+                                   name="capaciteFret" [(ngModel)]="Iavion.capaciteFret" 
+                                   #capaciteFret="ngModel" min="0">
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Performance Section -->
+                <!-- <div class="fw-bold fs-3 rotate collapsible mb-7" data-bs-toggle="collapse" role="button" 
+                     (click)="performanceCollapse.toggle()" [attr.aria-expanded]="!isPerformanceCollapsed" 
+                     aria-controls="performance_section">
+                    Performance
+                    <span class="ms-2 rotate-180">
+                        <i class="ki-duotone ki-down fs-3" [ngClass]="{ 'ki-up': !isPerformanceCollapsed }"></i>
+                    </span>
+                </div>
+                
+                <div class="collapse show" #performanceCollapse="ngbCollapse" [(ngbCollapse)]="isPerformanceCollapsed">
+                    <div class="row g-5 mb-7">
+                        <div class="col-md-6 fv-row">
+                            <label class="required fs-6 fw-semibold mb-2">Distance Maximum (km)</label>
+                            <input type="number" class="form-control form-control-solid" 
+                                   name="distanceMax" [(ngModel)]="Iavion.distanceMax" 
+                                   #distanceMax="ngModel" required min="1">
+                        </div>
+                        
+                        <div class="col-md-6 fv-row">
+                            <label class="required fs-6 fw-semibold mb-2"> Vitesse Croissiére (km/h)</label>
+                            <input type="number" class="form-control form-control-solid" 
+                                   name="vitesseCroisiere" [(ngModel)]="Iavion.vitesseCroisiere" 
+                                   #vitesseCroisiere="ngModel" required min="1">
+                        </div>
+                    </div>
+                </div> -->
+                
+                <!-- Dimensions Section -->
+                <div class="fw-bold fs-3 rotate collapsible mb-7" data-bs-toggle="collapse" role="button" 
+                     (click)="dimensionsCollapse.toggle()" [attr.aria-expanded]="!isDimensionsCollapsed" 
+                     aria-controls="dimensions_section">
+                    Dimensions
+                    <span class="ms-2 rotate-180">
+                        <i class="ki-duotone ki-down fs-3" [ngClass]="{ 'ki-up': !isDimensionsCollapsed }"></i>
+                    </span>
+                </div>
+                
+                <div class="collapse show" #dimensionsCollapse="ngbCollapse" [(ngbCollapse)]="isDimensionsCollapsed">
+                    <div class="row g-5 mb-7">
+                        <div class="col-md-6 fv-row">
+                            <label class="required fs-6 fw-semibold mb-2">Envergeur (m)</label>
+                            <input type="number" step="0.01" class="form-control form-control-solid" 
+                                   name="envergure" [(ngModel)]="Iavion.envergure" 
+                                   #envergure="ngModel" required min="1">
+                        </div>
+                        
+                        <div class="col-md-6 fv-row">
+                            <label class="required fs-6 fw-semibold mb-2">Longeur (m)</label>
+                            <input type="number" step="0.01" class="form-control form-control-solid" 
+                                   name="longueur" [(ngModel)]="Iavion.longueur" 
+                                   #longueur="ngModel" required min="1">
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Engine Section -->
+                <!-- <div class="fw-bold fs-3 rotate collapsible mb-7" data-bs-toggle="collapse" role="button" 
+                     (click)="engineCollapse.toggle()" [attr.aria-expanded]="!isEngineCollapsed" 
+                     aria-controls="engine_section">
+                    Engine Specifications
+                    <span class="ms-2 rotate-180">
+                        <i class="ki-duotone ki-down fs-3" [ngClass]="{ 'ki-up': !isEngineCollapsed }"></i>
+                    </span>
+                </div>
+                
+                <div class="collapse show" #engineCollapse="ngbCollapse" [(ngbCollapse)]="isEngineCollapsed">
+                    <div class="row g-5 mb-7">
+                        <div class="col-md-6 fv-row">
+                            <label class="required fs-6 fw-semibold mb-2">Type Moteur</label>
+                            <select class="form-select form-select-solid" 
+                                    name="moteurType" [(ngModel)]="Iavion.moteurType" 
+                                    #moteurType="ngModel" required>
+                                <option value="">Select Engine Type</option>
+                                <option value="turbofan">Turbofan</option>
+                                <option value="turboprop">Turboprop</option>
+                                <option value="piston">Piston</option>
+                                <option value="electric">Electric</option>
+                            </select>
+                        </div>
+                        
+                        <div class="col-md-6 fv-row">
+                            <label class="required fs-6 fw-semibold mb-2">Nombre de moteurs</label>
+                            <input type="number" class="form-control form-control-solid" 
+                                   name="nombreMoteurs" [(ngModel)]="Iavion.nombreMoteurs" 
+                                   #nombreMoteurs="ngModel" required min="1" max="8">
+                        </div>
+                    </div>
+                </div> -->
+                
+                <!-- Status Section -->
+                <!-- <div class="fw-bold fs-3 rotate collapsible mb-7" data-bs-toggle="collapse" role="button" 
+                     (click)="statusCollapse.toggle()" [attr.aria-expanded]="!isStatusCollapsed" 
+                     aria-controls="status_section">
+                    Status
+                    <span class="ms-2 rotate-180">
+                        <i class="ki-duotone ki-down fs-3" [ngClass]="{ 'ki-up': !isStatusCollapsed }"></i>
+                    </span>
+                </div> -->
+                
+                <!-- <div class="collapse show" #statusCollapse="ngbCollapse" [(ngbCollapse)]="isStatusCollapsed">
+                    <div class="row g-5 mb-7">
+                        <div class="col-md-6 fv-row">
+                            <label class="required fs-6 fw-semibold mb-2">Status</label>
+                            <select class="form-select form-select-solid" 
+                                    name="statut" [(ngModel)]="Iavion.statut" 
+                                    #statut="ngModel" required>
+                                <option value="">Select Status</option>
+                                <option value="ACTIF">Active</option>
+                                <option value="INACTIF">Inactive</option>
+                            </select>
+                        </div>
+                    </div>
+                </div> -->
+            </div>
+        </div>
+        <div class="modal-footer flex-center">
+            <button type="reset" id="kt_modal_update_customer_cancel" class="btn btn-light me-3" (click)="modal.dismiss('cancel')">
+                Discard
+            </button>
+            <button type="submit" id="kt_modal_update_customer_submit" class="btn btn-primary" [attr.data-kt-indicator]="isLoading ? 'on' : 'off'">
+                <span class="indicator-label">
+                    {{ Iavion.id ? 'Update' : 'Save' }}
+                </span>
+                <span class="indicator-progress">
+                    Please wait... <span class="spinner-border spinner-border-sm align-middle ms-2"></span>
+                </span>
+            </button>
+        </div>
+    </form>
+</ng-template>

@@ -1,0 +1,167 @@
+<div class="card shadow-sm">
+  <div class="card-body">
+    <form [formGroup]="form" (ngSubmit)="submit()">
+      <div class="row g-3">
+        <!-- SECTION : Informations générales -->
+        <div class="col-12">
+          <h6 class="border-bottom pb-2 mb-3 text-primary">
+            <i class="fas fa-info-circle me-2"></i>Informations Générales
+          </h6>
+        </div>
+
+        <!-- Code Vol -->
+        <div class="col-md-6">
+          <label class="form-label fw-bold">Code Vol</label>
+          <input class="form-control" formControlName="codeVol" placeholder="Ex: TU718" />
+        </div>
+
+        <!-- Compagnie -->
+        <div class="col-md-6">
+          <label class="form-label fw-bold">Compagnie Aérienne</label>
+          <select class="form-select" formControlName="compagnieId">
+            <option value="" disabled selected>Sélectionnez une compagnie</option>
+            <option *ngFor="let c of compagnies" [value]="c.id">{{ c.nom }}</option>
+          </select>
+        </div>
+
+        <!-- SECTION : Aéroports -->
+        <div class="col-12 mt-4">
+          <h6 class="border-bottom pb-2 mb-3 text-primary">
+            <i class="fas fa-plane me-2"></i>Aéroports
+          </h6>
+        </div>
+
+        <!-- Aéroport Départ -->
+        <div class="col-md-6">
+          <label class="form-label fw-bold">Aéroport de Départ</label>
+          <select class="form-select" formControlName="aeroportDepartId">
+            <option value="" disabled selected>Sélectionnez un aéroport</option>
+            <option *ngFor="let aeroport of aeroports" [value]="aeroport.id">
+              {{ aeroport.codeIATA }} - {{ aeroport.nom }}
+            </option>
+          </select>
+        </div>
+
+        <!-- Aéroport Arrivée -->
+        <div class="col-md-6">
+          <label class="form-label fw-bold">Aéroport d'Arrivée</label>
+          <select class="form-select" formControlName="aeroportArriveeId">
+            <option value="" disabled selected>Sélectionnez un aéroport</option>
+            <option *ngFor="let aeroport of aeroports" [value]="aeroport.id">
+              {{ aeroport.codeIATA }} - {{ aeroport.nom }}
+            </option>
+          </select>
+        </div>
+
+        <!-- Avion -->
+        <div class="col-md-6">
+          <label class="form-label fw-bold">Avion</label>
+          <select class="form-select" formControlName="typeAvionId">
+            <option value="" disabled selected>Sélectionnez un avion</option>
+            <option *ngFor="let avion of avions" [value]="avion.id">
+              {{ avion.constructeur }} - {{ avion.modele }}
+            </option>
+          </select>
+        </div>
+
+        <!-- SECTION : Période & Horaires -->
+        <div class="col-12 mt-4">
+          <h6 class="border-bottom pb-2 mb-3 text-primary">
+            <i class="fas fa-calendar-alt me-2"></i>Période et Horaires
+          </h6>
+        </div>
+
+        <!-- Date Début -->
+        <div class="col-md-6">
+          <label class="form-label fw-bold">Date de Début</label>
+          <input type="date" class="form-control" formControlName="dateDebut" />
+        </div>
+
+        <!-- Date Fin -->
+        <div class="col-md-6">
+          <label class="form-label fw-bold">Date de Fin</label>
+          <input type="date" class="form-control" formControlName="dateFin" />
+        </div>
+
+        <!-- Heure Départ -->
+        <div class="col-md-6">
+          <label class="form-label fw-bold">Heure de Départ</label>
+          <input type="time" class="form-control" formControlName="heureDepart" />
+        </div>
+
+        <!-- Heure Arrivée -->
+        <div class="col-md-6">
+          <label class="form-label fw-bold">Heure d'Arrivée</label>
+          <input type="time" class="form-control" formControlName="heureArrivee" />
+        </div>
+
+        <!-- SECTION : Jours de la semaine -->
+      <div class="col-12 mt-4">
+  <h6 class="border-bottom pb-2 mb-3 text-primary">
+    <i class="fas fa-calendar-week me-2"></i>Jours d'Opération
+  </h6>
+  <div class="d-flex flex-wrap gap-3">
+    <div *ngFor="let jour of joursSemaineList" class="form-check form-switch">
+      <input
+        type="checkbox"
+        class="form-check-input"
+        [id]="'jour' + jour.value"
+        [checked]="isJourSelected(jour.value)"
+        (change)="toggleJour(jour.value)"
+      />
+      <label class="form-check-label" [for]="'jour' + jour.value">{{ jour.label }}</label>
+    </div>
+  </div>
+</div>
+
+        <!-- SECTION : Statut et Type -->
+        <div class="col-12 mt-4">
+          <h6 class="border-bottom pb-2 mb-3 text-primary">
+            <i class="fas fa-tasks me-2"></i>Statut et Type
+          </h6>
+        </div>
+
+        <!-- Statut -->
+        <!-- <div class="col-md-6">
+          <label class="form-label fw-bold">Statut</label>
+          <select class="form-select" formControlName="statut">
+            <option value="" disabled selected>Choisir le statut</option>
+            <option *ngFor="let s of statutOptions" [value]="s">{{ s }}</option>
+          </select>
+        </div> -->
+
+        <!-- Type de Vol -->
+        <div class="col-md-6">
+          <label class="form-label fw-bold">Type de Vol</label>
+          <select class="form-select" formControlName="typeVol">
+            <option value="" disabled selected>Choisir le type</option>
+            <option *ngFor="let type of typeVolOptions" [value]="type.code">
+              {{ type.label }}
+            </option>
+          </select>
+        </div>
+
+        <!-- Commentaires -->
+        <div class="col-12">
+          <label class="form-label fw-bold">Commentaires</label>
+          <textarea
+            class="form-control"
+            formControlName="commentaires"
+            rows="3"
+            placeholder="Ajoutez une note..."
+          ></textarea>
+        </div>
+      </div>
+
+      <!-- Boutons -->
+      <div class="mt-4 d-flex justify-content-between">
+        <button type="button" class="btn btn-outline-secondary" (click)="resetForm()">
+          <i class="fas fa-undo me-2"></i>Réinitialiser
+        </button>
+        <button type="submit" class="btn btn-primary" [disabled]="form.invalid">
+          <i class="fas fa-save me-2"></i>{{ isEditMode ? 'Mettre à jour' : 'Créer la série' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

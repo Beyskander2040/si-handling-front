@@ -1,0 +1,24 @@
+<div class="error-dialog-container">
+  <div class="dialog-header">
+    <mat-icon class="error-icon">error_outline</mat-icon>
+    <h2 class="dialog-title">{{ data.title }}</h2>
+  </div>
+
+  <mat-dialog-content class="dialog-content">
+    <div class="error-message">
+      <p class="error-main-text">{{ data.message }}</p>
+      <!-- <ng-container *ngIf="data.code"> -->
+        <!-- <p class="error-code">Erreur : {{ data.code }}</p> -->
+      <!-- </ng-container> -->
+    </div>
+  </mat-dialog-content>
+
+  <mat-dialog-actions class="dialog-actions">
+    <button mat-stroked-button mat-dialog-close class="cancel-btn">
+      Fermer
+    </button>
+    <button *ngIf="data.confirm" mat-flat-button color="warn" class="confirm-btn" [mat-dialog-close]="true">
+      {{ data.confirmText || 'Confirmer' }}
+    </button>
+  </mat-dialog-actions>
+</div>

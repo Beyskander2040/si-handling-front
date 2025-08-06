@@ -1,0 +1,60 @@
+<div class="card">
+  <div class="card-header border-0 pt-6">
+    <div class="card-title w-100">
+      <div class="row g-4 align-items-center">
+        <div class="col-md">
+          <!-- <input type="text" [(ngModel)]="filters.nom" (ngModelChange)="search()" class="form-control form-control-solid" placeholder="Nom compagnie"> -->
+        </div>
+        <div class="col-md">
+          <!-- <input type="text" [(ngModel)]="filters.codeIata" (ngModelChange)="search()" class="form-control form-control-solid" placeholder="Code IATA"> -->
+        </div>
+        <div class="col-md">
+          <!-- <select [(ngModel)]="filters.type" (ngModelChange)="search()" class="form-select form-select-solid">
+            <option value="">Tous les types</option>
+            <option value="Régulière">Régulière</option>
+            <option value="Low-cost">Low-cost</option>
+            <option value="Charter">Charter</option>
+            <option value="Cargo">Cargo</option>
+          </select> -->
+        </div>
+        <div class="col-md">
+          <!-- <input type="text" [(ngModel)]="filters.pays" (ngModelChange)="search()" class="form-control form-control-solid" placeholder="Pays"> -->
+        </div>
+        <div class="col-md">
+          <!-- <select [(ngModel)]="filters.statut" (ngModelChange)="search()" class="form-select form-select-solid">
+            <option value="">Tous les statuts</option>
+            <option value="Active">Active</option>
+            <option value="Désactivée">Désactivée</option>
+            <option value="Suspendue">Suspendue</option>
+          </select> -->
+        </div>
+      </div>
+    </div>
+
+    <div class="card-toolbar">
+      <div class="d-flex justify-content-end">
+        <button type="button" class="btn btn-primary" (click)="create()">
+          <i class="fas fa-plus me-2"></i> Ajouter compagnie
+        </button>
+
+      </div>
+    </div>
+  </div>
+
+  <div class="card-body pt-0">
+    <!-- Liste (CRUD) -->
+    <div *ngIf="!showForm">
+      <app-crud
+        [datatableConfig]="datatableConfig"
+        route="/apps/compagnies"
+        (deleteEvent)="delete($event)"
+        (editEvent)="edit($event)"
+        (createEvent)="create()"
+        (detailEvent)="onDetail($event)"
+        [reload]="reloadEvent"
+      ></app-crud>
+    </div>
+
+    <!-- Formulaire -->
+   
+</div>
