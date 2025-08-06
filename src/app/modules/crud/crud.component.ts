@@ -15,7 +15,7 @@ import { Api, Config } from 'datatables.net';
     standalone: false
 })
 export class CrudComponent implements OnInit, AfterViewInit, OnDestroy {
-
+ 
   @Input() datatableConfig: Config = {};
 
   @Input() route: string = '/';
@@ -36,7 +36,9 @@ export class CrudComponent implements OnInit, AfterViewInit, OnDestroy {
 
   @ViewChild(DataTableDirective, { static: false })
   private datatableElement: DataTableDirective;
-
+  get dtInstance(): Promise<Api> {
+    return this.datatableElement ? this.datatableElement.dtInstance : Promise.reject('datatableElement undefined');
+  }
   @ViewChild('deleteSwal')
   public readonly deleteSwal!: SwalComponent;
 
@@ -84,22 +86,26 @@ export class CrudComponent implements OnInit, AfterViewInit, OnDestroy {
       title: 'Actions',
       render: (data: any, type: any, full: any) => {
         const editButton = `
-          <button class="btn btn-icon btn-active-light-primary w-30px h-30px me-3" data-action="edit" data-id="${full.id}">
-            <i class="ki-duotone ki-pencil fs-3"><span class="path1"></span><span class="path2"></span></i>
-          </button>`;
-
-        const deleteButton = `
-          <button class="btn btn-icon btn-active-light-primary w-30px h-30px" data-action="delete" data-id="${full.id}">
-            <i class="ki-duotone ki-trash fs-3">
-              <span class="path1"></span><span class="path2"></span>
-              <span class="path3"></span><span class="path4"></span><span class="path5"></span>
-            </i>
-          </button>`;
-          const detailButton = `
-  <button class="btn btn-icon btn-active-light-info w-30px h-30px me-3" data-action="detail" data-id="${full.id}">
-    <i class="ki-duotone ki-eye fs-3"><span class="path1"></span><span class="path2"></span></i>
+  <button class="btn btn-icon btn-active-light-primary w-30px h-30px me-3" data-action="edit" data-id="${full.id}">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M13 7L17 11M5 19L6 15L15 6L19 10L10 19L5 19Z" stroke="#6993FF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M15 6L19 10" stroke="#6993FF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
   </button>`;
 
+       const deleteButton = `
+  <button class="btn btn-icon btn-active-light-primary w-30px h-30px" data-action="delete" data-id="${full.id}">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M6 7V18C6 19.1046 6.89543 20 8 20H16C17.1046 20 18 19.1046 18 18V7M4 7H20M10 11V16M14 11V16M15 7V4C15 3.44772 14.5523 3 14 3H10C9.44772 3 9 3.44772 9 4V7" stroke="#F64E60" stroke-width="1.5" stroke-linecap="round"/>
+    </svg>
+  </button>`;
+const detailButton = `
+  <button class="btn btn-icon btn-active-light-info w-30px h-30px me-3" data-action="detail" data-id="${full.id}">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M11 19C15.4183 19 19 15.4183 19 11C19 6.58172 15.4183 3 11 3C6.58172 3 3 6.58172 3 11C3 15.4183 6.58172 19 11 19Z" stroke="#3699FF" stroke-width="1.5"/>
+      <path d="M21 21L16.65 16.65" stroke="#3699FF" stroke-width="1.5" stroke-linecap="round"/>
+    </svg>
+  </button>`;
           // const blockButton = `
           // <button class="btn btn-icon btn-active-light-primary w-30px h-30px" data-action="block" data-id="${full.id}">
           //   <i class="ki-duotone ki-lock fs-3"><span class="path1"></span><span class="path2"></span></i>

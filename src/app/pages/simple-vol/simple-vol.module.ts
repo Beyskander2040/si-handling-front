@@ -12,15 +12,25 @@ import { SimpleVolListingComponent } from './simple-vol-listing/simple-vol-listi
 import { SimpleVolDetailsComponent } from './simple-vol-details/simple-vol-details.component';
 import { DateUtilsService } from '../vols/Service/DateUtilsService';
 import { VolFormComponent } from './vol-form/vol-form.component';
-
-
+import { MatIconModule } from '@angular/material/icon';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatAutocompleteModule } from '@angular/material/autocomplete';
+import { MatNativeDateModule } from '@angular/material/core';
+import { MatDatepickerModule } from '@angular/material/datepicker';
 
 
 @NgModule({
   declarations: [SimpleVolListingComponent,SimpleVolDetailsComponent,VolFormComponent],
   imports: [
+    MatNativeDateModule ,
+    MatDatepickerModule,
+        MatFormFieldModule,
+    MatInputModule,
+    MatAutocompleteModule,
     CommonModule,
      FormsModule,
+     MatIconModule,
     ReactiveFormsModule,
     RouterModule.forChild([
       {

@@ -39,8 +39,8 @@ export interface IProfile {
     providedIn: 'root'
 })
 export class ProfileService{
-    private baseUrl = 'http://localhost:8222/api/profiles';
-    private baseUrl1 = 'http://localhost:8222/api/roles';
+    private baseUrl = 'http://localhost:8080/api/profiles';
+    private baseUrl1 = 'http://localhost:8080/api/roles';
 
     private authLocalStorageToken = `${environment.appVersion}-${environment.USERDATA_KEY}`;
 

@@ -9,28 +9,41 @@ import { SharedModule } from 'src/app/_metronic/shared/shared.module';
 import { CrudModule } from 'src/app/modules/crud/crud.module';
 import { SerieVolsDetailsComponent } from './serie-vols-details/serie-vols-details.component';
 import { DateUtilsService } from './Service/DateUtilsService';
+import { SerievolFormComponent } from './serievol-form/serievol-form.component';
+import { MatDialogModule } from '@angular/material/dialog';
+import { ImportResultDialogComponent } from './import-result-dialog/import-result-dialog.component';
+import { MatIconModule } from '@angular/material/icon';
 
 
 
 @NgModule({
-  declarations: [SerieVolsListingComponent,SerieVolsDetailsComponent],
+  declarations: [SerieVolsListingComponent,SerieVolsDetailsComponent,SerievolFormComponent],
   imports: [
     CommonModule,
-     FormsModule,
+    FormsModule,
+    MatDialogModule,
+    MatIconModule,
+
     ReactiveFormsModule,
     RouterModule.forChild([
       {
         path: '',
         component: SerieVolsListingComponent,
       },
+       {
+              path: 'create',
+              component: SerievolFormComponent 
+            },
         {
               path: ':id',
               component: SerieVolsDetailsComponent,
             },
-      
+        
        ]),
 
     CrudModule,
+        
+
     SharedModule,
     NgbNavModule,
     NgbDropdownModule,

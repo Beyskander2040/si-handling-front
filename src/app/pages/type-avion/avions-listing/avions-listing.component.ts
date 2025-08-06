@@ -40,7 +40,7 @@ export class AvionsListingComponent implements   OnInit, AfterViewInit {
     datatableConfig: Config = {};
      reloadEvent: EventEmitter<boolean> = new EventEmitter();
       
-    Iavion: AvionDTO = { id: 0, codeType: '',constructeur:'',modele:'',capacitePassagers:0,capaciteFret:0,distanceMax:0,vitesseCroisiere:0,envergure:0,longueur:0,certificationIcao:'',moteurType:'',nombreMoteurs:0,statut:''};
+    Iavion: AvionDTO = { id: 0, codeType: '',constructeur:'',modele:'',capacitePassagers:0,capaciteFret:0,distanceMax:0,vitesseCroisiere:0,envergure:0,longueur:0,certificationIcao:'',moteurType:'',nombreMoteurs:0,statut:'',immatriculation:''};
         @ViewChild('formModal') formModal: TemplateRef<any>;
 isBasicInfoCollapsed = false;
   isCapacityCollapsed = false;
@@ -69,6 +69,12 @@ isBasicInfoCollapsed = false;
         className: 'text-center',
         render: (data) => `<strong>${data}</strong>`
       },
+        { 
+        title: 'immatriculation', 
+        data: 'immatriculation',
+        className: 'text-center',
+        render: (data) => `<strong>${data}</strong>`
+      },
       { 
         title: 'Constructeur', 
         data: 'constructeur',
@@ -91,18 +97,18 @@ isBasicInfoCollapsed = false;
         className: 'text-center',
         render: (data) => data ? `<span class="badge badge-light-info">${data} t</span>` : 'N/A'
       },  
-      { 
-        title: 'Distance Max', 
-        data: 'distanceMax',
-        className: 'text-center',
-        render: (data) => data ? `${data} km` : 'N/A'
-      },  
-      { 
-        title: 'Vitesse Croisière', 
-        data: 'vitesseCroisiere',
-        className: 'text-center',
-        render: (data) => data ? `${data} km/h` : 'N/A'
-      },  
+      // { 
+      //   title: 'Distance Max', 
+      //   data: 'distanceMax',
+      //   className: 'text-center',
+      //   render: (data) => data ? `${data} km` : 'N/A'
+      // },  
+      // { 
+      //   title: 'Vitesse Croisière', 
+      //   data: 'vitesseCroisiere',
+      //   className: 'text-center',
+      //   render: (data) => data ? `${data} km/h` : 'N/A'
+      // },  
       { 
         title: 'Envergure', 
         data: 'envergure',
@@ -121,36 +127,36 @@ isBasicInfoCollapsed = false;
         className: 'text-center',
         render: (data) => `<span class="badge badge-light-dark">${data}</span>`
       },  
-      { 
-        title: 'Type Moteur', 
-        data: 'moteurType',
-        className: 'text-center',
-        render: (data) => {
-          const types: {[key: string]: string} = {
-            'turbofan': 'Turbofan',
-            'turboprop': 'Turboprop',
-            'piston': 'Piston',
-            'electric': 'Électrique'
-          };
-          return types[data] || data;
-        }
-      },  
-      { 
-        title: 'Nb Moteurs', 
-        data: 'nombreMoteurs',
-        className: 'text-center',
-        render: (data) => `<span class="badge badge-light-warning">${data}</span>`
-      },  
-      { 
-        title: 'Statut',
-        data: 'statut',
-        className: 'text-center',
-        render: (data: any) => {
-          const color = data === 'ACTIF' ? 'success' : 'danger';
-          const text = data === 'ACTIF' ? 'Actif' : 'Inactif';
-          return `<span class="badge badge-${color} px-3 py-2">${text}</span>`;
-        }
-      },
+      // { 
+      //   title: 'Type Moteur', 
+      //   data: 'moteurType',
+      //   className: 'text-center',
+      //   render: (data) => {
+      //     const types: {[key: string]: string} = {
+      //       'turbofan': 'Turbofan',
+      //       'turboprop': 'Turboprop',
+      //       'piston': 'Piston',
+      //       'electric': 'Électrique'
+      //     };
+      //     return types[data] || data;
+      //   }
+      // },  
+      // { 
+      //   title: 'Nb Moteurs', 
+      //   data: 'nombreMoteurs',
+      //   className: 'text-center',
+      //   render: (data) => `<span class="badge badge-light-warning">${data}</span>`
+      // },  
+      // { 
+      //   title: 'Statut',
+      //   data: 'statut',
+      //   className: 'text-center',
+      //   render: (data: any) => {
+      //     const color = data === 'ACTIF' ? 'success' : 'danger';
+      //     const text = data === 'ACTIF' ? 'Actif' : 'Inactif';
+      //     return `<span class="badge badge-${color} px-3 py-2">${text}</span>`;
+      //   }
+      // },
    
     ],
 
@@ -264,7 +270,7 @@ extractText(obj: any): string {
   }
 
 create() {
-    this.Iavion ={ id: null, codeType: '',constructeur:'',modele:'',capacitePassagers:0,capaciteFret:0,distanceMax:0,vitesseCroisiere:0,envergure:0,longueur:0,certificationIcao:'',moteurType:'',nombreMoteurs:0,statut:''};
+    this.Iavion ={ id: null, codeType: '',constructeur:'',modele:'',capacitePassagers:0,capaciteFret:0,distanceMax:0,vitesseCroisiere:0,envergure:0,longueur:0,certificationIcao:'',moteurType:'',nombreMoteurs:0,statut:'',immatriculation:''};
     }
 onDetail($event: number) {
 throw new Error('Method not implemented.');

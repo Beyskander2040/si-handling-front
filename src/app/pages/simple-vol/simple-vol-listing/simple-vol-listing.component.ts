@@ -1,12 +1,25 @@
-import { Component, EventEmitter, OnInit, TemplateRef, ViewChild } from '@angular/core';
+import { Component, AfterViewInit,EventEmitter, OnInit, TemplateRef, ViewChild } from '@angular/core';
 import { Config } from 'datatables.net';
 import { VolDTO, VolResponseDto, VoltestService } from '../../vols/Service/voltest.service';
 import { Router, ActivatedRoute } from '@angular/router';
 import { CompagniesServiceTest } from '../../compagnies/Service/compagnies-service-test';
 import { CommonModule, DatePipe } from '@angular/common';
 import { DateUtilsService } from '../../vols/Service/DateUtilsService';
-import { FormBuilder, FormGroup } from '@angular/forms';
+import { FormBuilder, FormControl, FormGroup } from '@angular/forms';
 import { AererportservicetestService } from '../../aereport/Service/aererportservicetest.service';
+import { DataTableDirective } from 'angular-datatables';
+// 👉 Ce type est disponible directement après install des @types
+import type { Api } from 'datatables.net';
+import { CrudComponent } from 'src/app/modules/crud/crud.component';
+import { map, Observable, startWith } from 'rxjs';
+import { MatAutocompleteModule, MatAutocompleteSelectedEvent } from '@angular/material/autocomplete';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { ReactiveFormsModule } from '@angular/forms';
+import { MatIconModule } from '@angular/material/icon';
+import { ErrorDialogComponent } from '../error-dialog/error-dialog.component';
+import { MatDialog } from '@angular/material/dialog';
+import { MatDatepickerInputEvent } from '@angular/material/datepicker';
 
 @Component({
   selector: 'app-simple-vol-listing',
@@ -18,16 +31,135 @@ import { AererportservicetestService } from '../../aereport/Service/aererportser
   standalone: false
 })
 export class SimpleVolListingComponent implements OnInit{
-
-
+aeroports: any[] = [];
+isSending = false;
 datatableConfig: Config = {};
 reloadEvent: EventEmitter<boolean> = new EventEmitter();
 @ViewChild('formModal') formModal: TemplateRef<any>;
- filterForm!: FormGroup;
-  vols: VolResponseDto[] = [];       // Liste complète reçue du backend
-  volsFiltres: VolResponseDto[] = []; // Liste filtrée affichée
+filterForm!: FormGroup;
+vols: VolResponseDto[] = [];       // Liste complète reçue du backend
+volsFiltres: VolResponseDto[] = []; // Liste filtrée affichée
+@ViewChild('crudComponent', { static: false })
+crudComponent!: CrudComponent;
+filterDateValue: string | null = null; // date choisie par l'utilisateur en 'yyyy-mm-dd'
+filterCompagnieValue: string = '';
+filteredCompagnies!: Observable<string[]>;
+compagnieControl = new FormControl('');
+compagnies: any[] = [];
+compagnieCtrl = new FormControl('');
+filteredOptions: Observable<{ nom: string, codeIata: string, display: string }[]>;
+filterCodeVolValue: string = '';
 
-  aeroports: any[] = [];
+setupFilters() {
+  // @ts-ignore
+  $.fn.dataTable.ext.search.push((settings, data, dataIndex) => {
+    const dateVolStr = data[7]?.trim();         // colonne date
+    const compagnieNom = data[2]?.trim();       // colonne compagnie
+    const codeVol = data[0]?.trim().toLowerCase(); // colonne 0 : code vol
+
+    const matchDate = this.filterDateValue ? dateVolStr === this.filterDateValue : true;
+    const matchCompagnie = this.filterCompagnieValue
+      ? compagnieNom.toLowerCase().includes(this.filterCompagnieValue.toLowerCase())
+      : true;
+    const matchCodeVol = this.filterCodeVolValue
+      ? codeVol.includes(this.filterCodeVolValue)
+      : true;
+
+    return matchDate && matchCompagnie && matchCodeVol;
+  });
+}
+filterByCodeVol(event: Event): void {
+  const input = event.target as HTMLInputElement;
+  this.filterCodeVolValue = input.value.trim().toLowerCase();
+
+  this.crudComponent.dtInstance.then((dtInstance: Api) => {
+    dtInstance.draw();
+  });
+}
+
+
+filterByCompagnie(event: Event): void {
+  const select = event.target as HTMLSelectElement;
+  this.filterCompagnieValue = select.value;
+
+
+  this.crudComponent.dtInstance.then((dtInstance: Api) => {
+    dtInstance.draw();
+  });
+}
+filterByDate(event: MatDatepickerInputEvent<Date>): void {
+  const selectedDate = event.value;
+
+  if (!this.crudComponent) {
+    console.error("❌ crudComponent is undefined in filterByDate");
+    return;
+  }
+
+  // Convertir la date en string formatée si besoin
+  this.filterDateValue = selectedDate ? selectedDate.toISOString().split('T')[0] : null;
+
+  console.log("✅ Date sélectionnée :", this.filterDateValue);
+
+  this.crudComponent.dtInstance.then((dtInstance: Api) => {
+    dtInstance.draw();
+  }).catch(err => {
+    console.error("❌ Error getting dtInstance in filterByDate:", err);
+  });
+}
+
+
+
+
+ngAfterViewInit(): void {
+  setTimeout(() => {
+    this.setupFilters();
+
+    this.crudComponent?.dtInstance.then((dtInstance: Api) => {
+      dtInstance.order([2, 'desc']).draw();
+    }).catch((err) => {
+      console.error("❌ Error getting dtInstance in ngAfterViewInit:", err);
+    });
+  }, 0);
+}
+private _filterCompagnies(value: string): any[] {
+  const cleanedValue = value
+    .replace(/\(.*?\)/g, '') // Supprime tout ce qui est entre parenthèses
+    .trim()
+    .toLowerCase();
+
+  console.log('🔍 Valeur nettoyée pour le filtre :', cleanedValue);
+
+  return this.compagnies.filter(option => {
+    const nom = option.nom?.trim().toLowerCase() || '';
+    const codeIata = option.codeIata?.trim().toLowerCase() || '';
+
+    const matchNom = nom.includes(cleanedValue);
+    const matchIata = codeIata === cleanedValue;
+
+    console.log('🧪 Comparaison avec compagnie :', {
+      originalNom: option.nom,
+      originalCodeIata: option.codeIata,
+      nomNettoye: nom,
+      codeIataNettoye: codeIata,
+      matchNom,
+      matchIata
+    });
+
+    return matchNom || matchIata;
+  });
+}
+
+onCompagnieSelected(event: MatAutocompleteSelectedEvent) {
+  const selected = event.option.value; // "Air Arabia Maroc (3O)"
+  const [nom] = selected.split(' ('); // on ne garde que le nom
+
+  this.filterCompagnieValue = nom.trim(); // mettre le nom dans le filtre
+
+  this.crudComponent.dtInstance.then((dtInstance: Api) => {
+    dtInstance.draw();
+  });
+}
+
 
 constructor(
   private dateUtils: DateUtilsService,
@@ -37,6 +169,7 @@ constructor(
   private apiService1: CompagniesServiceTest,
   private aeroportService: AererportservicetestService,
   private fb: FormBuilder,
+  private dialog: MatDialog
 ) {}
   ngOnInit(): void {
  this.filterForm = this.fb.group({
@@ -44,12 +177,22 @@ constructor(
       aeroportDepart: [''],
       aeroportArrivee: [''],
       codeVol: [''],
-      heureDepart: ['']
+      heureDepart: [''],
+      messageMvt: [''] // nouveau champ
     });
-
     this.loadInitialData();
-
     this.initializeVolSimpleTable();
+this.apiService1.getAllCompagnies().subscribe((data: any[]) => {
+  this.compagnies = data.map(c => ({
+    ...c,
+    display: `${c.nom} (${c.codeIata})`
+  }));
+
+  this.filteredOptions = this.compagnieCtrl.valueChanges.pipe(
+    startWith(''),
+    map(value => this._filterCompagnies(value || ''))
+  );
+});
   }
 create() {
   this.router.navigate(['create'], { relativeTo: this.route });
@@ -68,48 +211,6 @@ onDetail(id: number): void {
       this.volsFiltres = data; // par défaut, on affiche tout
     });
   }
-applyFilter() {
-    const filters = this.filterForm.value;
-
-    this.volsFiltres = this.vols.filter(vol => {
-      let match = true;
-
-      if (filters.dateDepart) {
-        // Compare uniquement la date (sans l'heure)
-        const dateVol = new Date(vol.heurePlanifieeDepart).toISOString().split('T')[0];
-        if (dateVol !== filters.dateDepart) match = false;
-      }
-
-      if (filters.aeroportDepart) {
-        if (vol.aeroportDepart?.id !== +filters.aeroportDepart) match = false;
-      }
-
-      if (filters.aeroportArrivee) {
-        if (vol.aeroportArrivee?.id !== +filters.aeroportArrivee) match = false;
-      }
-
-      if (filters.codeVol) {
-        if (!vol.code?.toLowerCase().includes(filters.codeVol.toLowerCase())) match = false;
-      }
-
-      if (filters.heureDepart) {
-        const heureVol = new Date(vol.heurePlanifieeDepart).toTimeString().slice(0,5);
-        if (heureVol !== filters.heureDepart) match = false;
-      }
-
-      return match;
-    });
-  }
-
-
- resetFilter() {
-    this.filterForm.reset();
-    this.volsFiltres = [...this.vols];
-  }
-
-
-
-
 initializeVolSimpleTable(): void {
   this.datatableConfig = {
     serverSide: false,
@@ -148,16 +249,21 @@ initializeVolSimpleTable(): void {
           return `
             <div class="d-flex align-items-center">
               <img class="secure-logo" 
-                   data-filename="${data.logo || ''}" 
-                   data-compagnie="${data.nom || ''}"
-                   width="200"  
-                   height="80"
+                   data-filename="${data?.logo || ''}" 
+                   data-compagnie="${data?.nom || ''}"
+                   width="120"  
+                   height="60"
                    style="object-fit: contain; margin-right: 0.75rem;"/>
-              <span>${data.nom || ''}</span>
+              <span>${data?.nom || ''}</span>
             </div>
           `;
         }
       },
+      {
+  title: 'Nom Compagnie',
+  data: 'compagnie.nom',
+  visible: false // 🔒 masquée dans l'affichage mais utilisable dans les filtres
+},
       {
         title: 'Aéroport Départ',
         data: 'aeroportDepart',
@@ -165,7 +271,7 @@ initializeVolSimpleTable(): void {
         render: (data) => {
           return `
             <div>
-              <div class="fw-bold">${data.nom}</div>
+              <div class="fw-bold">${data?.nom}</div>
               <div class="text-muted small">${data.codeIATA} - ${data.ville}</div>
             </div>
           `;
@@ -178,8 +284,8 @@ initializeVolSimpleTable(): void {
         render: (data) => {
           return `
             <div>
-              <div class="fw-bold">${data.nom}</div>
-              <div class="text-muted small">${data.codeIATA} - ${data.ville}</div>
+              <div class="fw-bold">${data?.nom}</div>
+              <div class="text-muted small">${data?.codeIATA} - ${data?.ville}</div>
             </div>
           `;
         }
@@ -191,8 +297,8 @@ initializeVolSimpleTable(): void {
         render: (data) => {
           return `
             <div>
-              <div class="fw-bold">${data.modele}</div>
-              <div class="text-muted small">${data.constructeur} (${data.codeType})</div>
+              <div class="fw-bold">${data?.modele}</div>
+              <div class="text-muted small">${data?.constructeur} (${data?.codeType})</div>
             </div>
           `;
         }
@@ -203,115 +309,102 @@ initializeVolSimpleTable(): void {
         className: 'text-center',
         render: (data, type, row) => `
           <div>
-            <div class="fw-bold">Départ: ${this.dateUtils.formatTime(row.heurePlanifieeDepart)}</div>
-            <div class="text-muted small">Arrivée: ${this.dateUtils.formatTime(row.heurePlanifieeArrivee)}</div>
+            <div class="fw-bold">Planifié Arrivée : ${this.dateUtils.formatTime(row?.heurePlanifieeArrivee)}</div>
+            <div class="fw-bold">Réel Arrivée: ${this.dateUtils.formatTime(row?.heureReelleArrivee)}</div>
           </div>
         `
       },
-  {
-  title: 'Statut',
-  data: 'statutVol',
-  className: 'text-left',
-width: '220px',
+        {
+    title: 'Date Vol (brute)',
+    data: 'dateVol',
+    visible: false, // cachée mais présente dans le data
+  },
+{
+  title: 'Date du vol',
+  data: 'dateVol',
+    orderable: true,
+
+  className: 'text-center',
   render: (data: string) => {
-    const statusMap = {
-      PLANIFIER: { 
-        label: 'Planifié', 
-        class: 'bg-blue-50 text-blue-800 border border-blue-200',
-        icon: 'fa-calendar-alt',
-        emoji: '📅'
-      },
-      RETARDE: { 
-        label: 'Retardé', 
-        class: 'bg-amber-50 text-amber-800 border border-amber-200',
-        icon: 'fa-clock',
-        emoji: '⏳'
-      },
-      ANNULER: { 
-        label: 'Annulé', 
-        class: 'bg-rose-50 text-rose-800 border border-rose-200',
-        icon: 'fa-times-circle',
-        emoji: '❌'
-      },
-      ARRIVER: { 
-        label: 'Arrivé', 
-        class: 'bg-emerald-50 text-emerald-800 border border-emerald-200',
-        icon: 'fa-check-circle',
-        emoji: '✅'
-      },
-      PARTI: { 
-        label: 'En vol', 
-        class: 'bg-sky-50 text-sky-800 border border-sky-200',
-        icon: 'fa-plane',
-        emoji: '✈️'
-      }
-    } as const;
-
-    const status = statusMap[data as keyof typeof statusMap] || {
-      label: data,
-      class: 'bg-gray-100 text-gray-800 border border-gray-200',
-      icon: 'fa-question-circle',
-      emoji: '❓'
-    };
-
+    const date = new Date(data);
     return `
-           <span class="status-badge-large ${status.class} px-4 py-3 d-inline-flex align-items-center gap-3 rounded-lg">
-        <span class="emoji-large" style="font-size: 1.3em">${status.emoji}</span>
-        <i class="fas ${status.icon}" style="font-size: 1.1em"></i>
-        <span class="status-text" style="font-size: 0.95rem; font-weight: 500">${status.label}</span>
-      </span>
+      <div>
+        <span>${date.toLocaleDateString('fr-FR')}</span>
+      </div>
     `;
   }
-},
-      {
-        title: 'Commentaires',
-        data: 'commentaires',
-        className: 'text-left',
-        width: '200px',
-        render: (data) => data ? `<span class="text-truncate d-inline-block" style="max-width: 200px;">${data}</span>` : '<span class="text-muted">Aucun</span>'
-      },
+}
+
     ],
    
-      drawCallback: () => {
-      const loadLogo = (element: Element) => {
-        // Conversion explicite en HTMLImageElement
-        const img = element as HTMLImageElement;
-        const filename = img.getAttribute('data-filename');
-        const compagnieName = img.getAttribute('data-compagnie') || '';
+  drawCallback: () => {
+  // Déplacer la fonction handleFallbackLogo en haut pour qu'elle soit accessible
+  const handleFallbackLogo = (container: HTMLElement, compagnieName: string) => {
+    const initial = compagnieName ? compagnieName.charAt(0).toUpperCase() : '?';
+    container.innerHTML = `
+      <div class="initial-fallback d-flex align-items-center justify-content-center w-100 h-100">
+        <span class="fs-5 fw-bold text-muted">${initial}</span>
+      </div>
+    `;
+    container.style.backgroundColor = '#e9ecef';
+  };
+
+  const loadLogo = (element: Element) => {
+    const img = element as HTMLImageElement;
+    const filename = img.getAttribute('data-filename');
+    const compagnieName = img.getAttribute('data-compagnie')?.trim() || '';
+    const container = document.createElement('div');
+    
+    container.className = 'logo-container d-flex align-items-center justify-content-center me-3';
+    container.style.width = '350px';
+    container.style.height = '80px';
+    container.style.backgroundColor = '#f8f9fa';
+    container.style.borderRadius = '8px';
+    // container.style.border = '1px solid #dee2e6';
+    container.style.overflow = 'hidden';
+
+    if (!filename) {
+      const initial = compagnieName ? compagnieName.charAt(0).toUpperCase() : '?';
+      container.innerHTML = `
+        <div class="initial-circle d-flex align-items-center justify-content-center w-100 h-100">
+          <span class="fs-5 fw-bold text-primary">${initial}</span>
+        </div>
+      `;
+      img.replaceWith(container);
+      return;
+    }
+
+    this.apiService1.getLogo(filename).subscribe({
+      next: (blob) => {
+        const objectUrl = URL.createObjectURL(blob);
+        const logoImg = document.createElement('img');
+        logoImg.className = 'airline-logo';
+        logoImg.style.maxWidth = '50%';
+        logoImg.style.maxHeight = '100%';
+        logoImg.style.objectFit = 'contain';
         
-        if (!filename) {
-          const initial = compagnieName.charAt(0).toUpperCase();
-          img.outerHTML = `
-            <div class="w-200px h-80px me-3 bg-light-primary rounded-circle d-flex align-items-center justify-content-center">
-              <span class="fs-6 text-primary fw-bold">${initial}</span>
-            </div>
-          `;
-          return;
-        }
-
-        this.apiService1.getLogo(filename).subscribe({
-          next: (blob) => {
-            const objectUrl = URL.createObjectURL(blob);
-            img.onload = () => URL.revokeObjectURL(objectUrl);
-            img.src = objectUrl;
-            img.classList.add('rounded-circle');
-            img.style.border = '1px solid #eee';
-          },
-          error: (err) => {
-            console.error('Logo loading error:', err);
-            const initial = compagnieName.charAt(0).toUpperCase();
-            img.outerHTML = `
-              <div class="w-30px h-30px me-3 bg-light-primary rounded-circle d-flex align-items-center justify-content-center">
-                <span class="fs-6 text-primary fw-bold">${initial}</span>
-              </div>
-            `;
+        logoImg.onload = () => {
+          URL.revokeObjectURL(objectUrl);
+          if (logoImg.naturalWidth < 50 || logoImg.naturalHeight < 50) {
+            handleFallbackLogo(container, compagnieName); // Utilisation directe
           }
-        });
-      };
+        };
+        
+        logoImg.onerror = () => handleFallbackLogo(container, compagnieName); // Utilisation directe
+        logoImg.src = objectUrl;
+        container.appendChild(logoImg);
+        img.replaceWith(container);
+      },
+      error: (err) => {
+        console.error('Erreur de chargement du logo:', err);
+        handleFallbackLogo(container, compagnieName); // Utilisation directe
+        img.replaceWith(container);
+      }
+    });
+  };
 
-   document.querySelectorAll('img.secure-logo').forEach((element: Element) => {
-        loadLogo(element);
-      });    },
+  document.querySelectorAll('img.secure-logo').forEach(loadLogo);
+},
     
     // Remplacement de l'URL externe par une configuration interne en français
 
@@ -320,6 +413,7 @@ width: '220px',
  
 }}
 
+
   editVol(id: number): void {
     // Implement edit functionality
   }
@@ -327,4 +421,54 @@ width: '220px',
   deleteVol(id: number): void {
     // Implement delete functionality
   }
+
+envoyerMessageMvt(): void {
+  const message = this.filterForm.get('messageMvt')?.value;
+
+  if (!message) return;
+
+  this.isSending = true;
+
+  this.volService.sendMvtMessage({ message }).subscribe({
+    next: (res) => {
+      console.log("✅ MVT Response", res);
+      alert(`✅ ${res.operation === 'CREATION' ? 'Nouveau vol ajouté' : 'Vol mis à jour'} : ${res.vol.code}`);
+      this.isSending = false;
+      this.filterForm.get('messageMvt')?.reset();
+      this.loadVols();
+    },
+    error: (err) => {
+      console.error('❌ Erreur lors de l\'envoi du message MVT', err);
+
+      let errorMessage = 'Une erreur est survenue lors du traitement du message MVT.';
+      if (err?.error?.error && err?.error?.code) {
+        errorMessage = `⛔ ${err.error.error} (Code: ${err.error.code})`;
+      }
+
+      this.dialog.open(ErrorDialogComponent, {
+        data: { message: errorMessage }
+      });
+
+      this.isSending = false;
+    }
+  });
+}
+formatMvtData(vol: any): any {
+  return {
+    code: vol.code ?? 'Code inconnu',
+    compagnie: vol.compagnie?.nom?.trim() || 'Compagnie inconnue',
+    avion: vol.avion?.modele?.trim() || 'Modèle non défini',
+    aeroportDepart: vol.aeroportDepart?.nom?.trim() || 'Aéroport départ inconnu',
+    aeroportArrivee: vol.aeroportArrivee?.nom?.trim() || 'Aéroport arrivée inconnu',
+    heurePlanifieeArrivee: this.formatTime(vol.heurePlanifieeArrivee),
+    heureReelleArrivee: this.formatTime(vol.heureReelleArrivee),
+  };
+}
+
+formatTime(dateString: string | null): string {
+  if (!dateString) return '—';
+  const date = new Date(dateString);
+  return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); // ex: "14:19"
+}
+
 }

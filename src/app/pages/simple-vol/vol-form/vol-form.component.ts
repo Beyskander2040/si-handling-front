@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { SatutVolDTO, VoltestService } from '../../vols/Service/voltest.service';
+import { SatutVolDTO, TypeVol, VoltestService } from '../../vols/Service/voltest.service';
 import { AererportservicetestService } from '../../aereport/Service/aererportservicetest.service';
 import { CompagniesServiceTest } from '../../compagnies/Service/compagnies-service-test';
 import { AvionServiceTest } from '../../type-avion/Service/avion-service-test';
@@ -25,7 +25,13 @@ throw new Error('Method not implemented.');
   terminauxDepart: any[] = [];
   terminauxArrivee: any[] = [];
  statutVols = SatutVolDTO;
-
+typeVolOptions = [
+  { code: TypeVol.J, label: 'J  ' },
+  { code: TypeVol.C, label: 'C ' },
+  { code: TypeVol.B, label: 'B ' },
+  { code: TypeVol.G, label: 'G ' },
+  { code: TypeVol.S, label: 'S ' }
+];
     constructor(
     private fb: FormBuilder,
     private volService: VoltestService,
@@ -48,7 +54,7 @@ throw new Error('Method not implemented.');
         heureReelleDepart: ['', Validators.required],
         heurePlanifieeArrivee: ['', Validators.required],
         heureReelleArrivee: ['', Validators.required],
-        statutVol: ['', Validators.required],
+        // statutVol: ['', Validators.required],
         commentaires: [''],
         typeVol: ['', Validators.required],
         code: ['', Validators.required]
@@ -87,6 +93,7 @@ onArriveeAeroportChange(event: Event): void {
   
   
 submit(): void {
+  console.log('Formulaire soumis', this.form.value);
   if (this.form.invalid) return;
 
   const volData = this.form.value;

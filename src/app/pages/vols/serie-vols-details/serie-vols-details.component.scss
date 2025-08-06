@@ -1,0 +1,158 @@
+/* Main Card */
+.series-detail-card {
+  border-radius: 10px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+  border: none;
+}
+
+/* Loading State */
+.loading-overlay {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 300px;
+  color: #495057;
+}
+
+/* Sections */
+.section-title {
+  color: #2c3e50;
+  font-weight: 600;
+  border-bottom: 2px solid #f1f1f1;
+  padding-bottom: 8px;
+  margin-bottom: 20px;
+}
+
+/* Info Grid */
+.info-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 15px;
+}
+
+.info-item {
+  display: flex;
+  align-items: center;
+  padding: 12px;
+  background: #f8f9fa;
+  border-radius: 8px;
+}
+
+.info-label {
+  font-weight: 600;
+  min-width: 160px;
+  color: #495057;
+}
+
+.info-value {
+  color: #212529;
+}
+
+/* Status Cards */
+.status-cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 15px;
+}
+
+.status-card {
+  padding: 20px;
+  border-radius: 8px;
+  text-align: center;
+  color: white;
+}
+
+.status-card.completed {
+  background: linear-gradient(135deg, #28a745, #218838);
+}
+
+.status-card.pending {
+  background: linear-gradient(135deg, #17a2b8, #138496);
+}
+
+.status-card.cancelled {
+  background: linear-gradient(135deg, #dc3545, #c82333);
+}
+
+.status-count {
+  font-size: 28px;
+  font-weight: 700;
+}
+
+.status-label {
+  font-size: 14px;
+  opacity: 0.9;
+}
+
+/* Table Styles */
+.flight-table {
+  font-size: 14px;
+}
+
+.flight-table th {
+  font-weight: 600;
+  text-transform: uppercase;
+  font-size: 12px;
+  letter-spacing: 0.5px;
+}
+
+.datetime-cell {
+  line-height: 1.4;
+}
+
+.datetime-cell .time {
+  font-weight: 600;
+  color: #2c3e50;
+}
+
+.datetime-cell .date {
+  font-size: 12px;
+  color: #6c757d;
+}
+
+.datetime-cell .airport {
+  font-size: 12px;
+  color: #495057;
+}
+
+.flight-code {
+  font-size: 11px;
+  color: #6c757d;
+}
+
+/* Status Badges */
+.status-badge {
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 500;
+  display: inline-block;
+}
+
+.accompli-badge {
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 500;
+  display: inline-block;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .info-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .status-cards {
+    grid-template-columns: 1fr;
+  }
+  
+  .flight-table {
+    font-size: 13px;
+  }
+    .btn-sm {
+    padding: 0.25rem 0.5rem;
+    font-size: 0.7rem;
+  }
+}

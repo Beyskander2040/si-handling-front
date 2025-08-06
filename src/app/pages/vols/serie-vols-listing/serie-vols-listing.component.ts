@@ -1,7 +1,7 @@
 import { AfterViewInit, ChangeDetectorRef, Component, EventEmitter, OnInit, TemplateRef, ViewChild } from '@angular/core';
 import { SwalComponent } from '@sweetalert2/ngx-sweetalert2';
 import { SweetAlertOptions } from 'sweetalert2';
-import { SerieVolDTO, VoltestService } from '../Service/voltest.service';
+import { SerieVolDTO, TypeVol, VoltestService } from '../Service/voltest.service';
 import { FormControl, NgForm } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
 import { Config } from 'datatables.net';
@@ -11,7 +11,11 @@ import { AererportservicetestService } from '../../aereport/Service/aererportser
 import { AvionServiceTest } from '../../type-avion/Service/avion-service-test';
 import { DateUtilsService } from '../Service/DateUtilsService';
 import { CommonModule, DatePipe } from '@angular/common';
-
+import { Subject } from 'rxjs';
+import { NgZone } from '@angular/core'; // Ajoute ça dans les imports
+import { MatDialog, MatDialogRef } from '@angular/material/dialog';
+import { ImportResultDialogComponent } from '../import-result-dialog/import-result-dialog.component';
+import { LoadingDialogComponent } from '../loading-dialog/loading-dialog.component';
 
 @Component({
   selector: 'app-serie-vols-listing',
@@ -24,6 +28,10 @@ import { CommonModule, DatePipe } from '@angular/common';
 })
 
 export class SerieVolsListingComponent implements   OnInit, AfterViewInit {
+
+aereports: any[] = [];
+selectedAereportId: number | null = null;
+  
   joursMap: { [key: string]: number } = {
   LUNDI: 1,
   MARDI: 2,
@@ -43,7 +51,9 @@ formatHeure(heure: string): string {
   // Sinon, retourne l'heure telle quelle
   return heure;
 }
-
+ selectedFile: File | null = null;
+  importStatus: string = '';
+importDetails: string[] = [];
 
 onSerieVolSubmit(event: Event, form: NgForm) {
   event.preventDefault();
@@ -129,33 +139,7 @@ edit($event: number) {
 throw new Error('Method not implemented.');
 }
 create() {
-    this.iserieVol = {
-    id: 0,
-    codeVol: '',
-compagnie: {
-    id: 0, nom: '', logo: '', codeIata: '', codeIcao: '', pays: '', type: '',adresseOperationnelle: '', statut: '', dateCreationSI: '', remarques: '', contacts: []
-  },  
-  aeroportDepart: { id: 0, nom: '', codeIATA: '', ville: '', pays: '',terminaux:[
- { id: null, nom: '' } 
-    ] },
-  aeroportArrivee: { id: 0, nom: '', codeIATA: '', ville: '', pays: '',terminaux:[
- { id: null, nom: '' } 
-    ]},
-  avion: { id: 0, codeType: '', constructeur: '', modele: '', capacitePassagers: 0, capaciteFret: 0,distanceMax: 0, vitesseCroisiere: 0, envergure: 0, longueur: 0,certificationIcao: '', moteurType: '', nombreMoteurs: 0, statut: ''
-  },
-    joursSemaine: [],
-    dateDebut: '',
-    dateFin: '',
-    heureDepart: '',
-    heureArrivee: '',
-    statut: '',
-    commentaires: ''
-  };
-    this.modalService.open(this.serieVolModal, {
-    size: 'lg',
-    centered: true,
-    backdrop: 'static'
-  });
+  this.router.navigate(['create'], { relativeTo: this.route });
 
 }
 async loadFormData() {
@@ -183,9 +167,14 @@ async loadFormData() {
    ngOnInit(): void {
     this.initializeTable();
       this.loadFormData();
+        this.apiService2.getAllAeroports().subscribe((data) => {
+    this.aereports = data;
+  });
+  } 
+   ngAfterViewInit(): void {
+    this.initializeTable();
   }
-  ngAfterViewInit(): void {
-  }
+datatableInstance: any;
 
    isCollapsed1 = false;
   
@@ -199,9 +188,21 @@ async loadFormData() {
 
   searchControl = new FormControl('');
 
-    constructor(  private dateUtils: DateUtilsService,private apiService3:AvionServiceTest,private apiService2:AererportservicetestService,private apiService1: CompagniesServiceTest,private apiService:VoltestService,private cdr: ChangeDetectorRef,private router: Router, private route: ActivatedRoute,private modalService: NgbModal){}
+    constructor(private dialog: MatDialog,
+        private dateUtils: DateUtilsService,
+      private apiService3:AvionServiceTest,
+      private apiService2:AererportservicetestService,
+      private apiService1: CompagniesServiceTest,
+      private apiService:VoltestService,
+      private cdr: ChangeDetectorRef,
+      private router: Router, 
+      private route: ActivatedRoute,
+       private zone: NgZone,
+      private modalService: NgbModal){}
     datatableConfig: Config = {};
   reloadEvent: EventEmitter<boolean> = new EventEmitter();
+  seriesVol1: SerieVolDTO[] = [];
+
 iserieVol: SerieVolDTO = {
   id: 0,
   codeVol: '',
@@ -214,7 +215,7 @@ iserieVol: SerieVolDTO = {
   aeroportArrivee: { id: 0, nom: '', codeIATA: '', ville: '', pays: '',terminaux:[
  { id: null, nom: '' } 
     ] },
-  avion: { id: 0, codeType: '', constructeur: '', modele: '', capacitePassagers: 0, capaciteFret: 0,distanceMax: 0, vitesseCroisiere: 0, envergure: 0, longueur: 0,certificationIcao: '', moteurType: '', nombreMoteurs: 0, statut: ''
+  avion: { id: 0, codeType: '', constructeur: '', modele: '', capacitePassagers: 0, capaciteFret: 0,distanceMax: 0, vitesseCroisiere: 0, envergure: 0, longueur: 0,certificationIcao: '', moteurType: '', nombreMoteurs: 0, statut: '',immatriculation:''
   },
   joursSemaine: [],
   dateDebut: '',
@@ -222,6 +223,8 @@ iserieVol: SerieVolDTO = {
   heureDepart: '',
   heureArrivee: '',
   statut: '',
+ typeVol: [TypeVol.J],  
+ 
   commentaires: ''
 };
 isBasicInfoCollapsed = false;
@@ -238,6 +241,7 @@ isBasicInfoCollapsed = false;
   aeroports: any[] = []; 
   avions: any[] = [];
   joursSemaine: string[] = ['LUNDI', 'MARDI', 'MERCREDI', 'JEUDI', 'VENDREDI', 'SAMEDI', 'DIMANCHE'];
+dtTrigger: Subject<any> = new Subject<any>();
         @ViewChild('formModal') formModal: TemplateRef<any>;
 toggleJourSemaine(day: string): void {
   const index = this.iserieVol.joursSemaine.indexOf(day);
@@ -248,11 +252,19 @@ toggleJourSemaine(day: string): void {
   }
 }
 initializeTable(): void {
+  // 👉 Détruire l'ancien DataTable s'il existe déjà
+  if (this.datatableInstance) {
+    this.datatableInstance.destroy();
+    this.datatableInstance = null;
+    $('#seriesTable').empty(); // Vide le contenu HTML pour repartir proprement
+  }
+
   this.datatableConfig = {
     serverSide: false,
+    processing: true,
+
     ajax: (dataTablesParameters: any, callback) => {
       this.apiService.getAllSerieVols().subscribe(resp => {
-        // console.log('volsss',resp)
         callback({
           data: resp,
           recordsTotal: resp.length,
@@ -262,31 +274,32 @@ initializeTable(): void {
     },
 
     columns: [
-      { 
-        title: 'Code Vol', 
+      {
+        title: 'Code Vol',
         data: 'codeVol',
         className: 'text-center',
         render: (data) => `<strong>${data}</strong>`
       },
-      { 
-        title: 'Compagnie', 
+      {
+        title: 'Compagnie',
         data: 'compagnie',
         className: 'text-center',
         render: (data: any) => {
           return `
             <div class="d-flex align-items-center">
-              <img class="secure-logo" 
-                   data-filename="${data.logo || ''}" 
-                   width="200"  
+              <img class="secure-logo"
+                   data-filename="${data.logo || ''}"
+                   width="150"
                    height="80"
-                   style="object-fit: contain; margin-right: 0.75rem;"/>
+                   style="object-fit: contain; margin-right: 0.75rem;"
+                   data-compagnie="${data.nom || ''}"/>
               <span>${data.nom || ''}</span>
             </div>
           `;
         }
       },
-      { 
-        title: 'Départ', 
+      {
+        title: 'Départ',
         data: 'aeroportDepart',
         className: 'text-center',
         render: (data) => {
@@ -298,8 +311,8 @@ initializeTable(): void {
           `;
         }
       },
-      { 
-        title: 'Arrivée', 
+      {
+        title: 'Arrivée',
         data: 'aeroportArrivee',
         className: 'text-center',
         render: (data) => {
@@ -311,25 +324,25 @@ initializeTable(): void {
           `;
         }
       },
-      { 
-        title: 'Avion', 
+      {
+        title: 'Avion',
         data: 'avion',
         className: 'text-center',
         render: (data) => {
           return `
             <div>
-              <div class="fw-bold">${data.modele}</div>
-              <div class="text-muted">${data.constructeur} (${data.codeType})</div>
+              <div class="fw-bold">${data?.modele}</div>
+              <div class="text-muted">${data?.constructeur} (${data?.codeType})</div>
             </div>
           `;
         }
       },
-      { 
-        title: 'Jours', 
+      {
+        title: 'Jours',
         data: 'joursSemaine',
         className: 'text-center',
         render: (data: string[]) => {
-          const dayAbbreviations: {[key: string]: string} = {
+          const dayAbbreviations: { [key: string]: string } = {
             'LUNDI': 'Lun',
             'MARDI': 'Mar',
             'MERCREDI': 'Mer',
@@ -338,14 +351,13 @@ initializeTable(): void {
             'SAMEDI': 'Sam',
             'DIMANCHE': 'Dim'
           };
-          
-          return data.map(day => 
+          return data.map(day =>
             `<span class="badge badge-light-primary me-1">${dayAbbreviations[day] || day}</span>`
           ).join('');
         }
       },
-      { 
-        title: 'Période', 
+      {
+        title: 'Période',
         data: null,
         className: 'text-center',
         render: (data, type, row) => {
@@ -358,48 +370,14 @@ initializeTable(): void {
           `;
         }
       },
-  //          {
-  //   title: 'Horaires',
-  //   data: null,
-  //   className: 'text-center',
-  //   render: (data, type, row) => `
-  //     <div>
-  //       <div class="fw-bold">Départ: ${this.dateUtils.formatTime(row.heurePlanifieeDepart)}</div>
-  //       <div class="text-muted">Arrivée: ${this.dateUtils.formatTime(row.heurePlanifieeArrivee)}</div>
-  //     </div>
-  //   `
-  // },
-      //   { 
-      //   title: 'Statut',
-      //   data: 'statut',
-      //   className: 'text-center',
-      //   render: (data: any) => {
-      //     const colors: {[key: string]: string} = {
-      //       'ACTIF': 'success',
-      //       'INACTIF': 'danger',
-      //       'PLANIFIE': 'info',
-      //       'TERMINE': 'warning'
-      //     };
-      //     const texts: {[key: string]: string} = {
-      //       'ACTIF': 'Actif',
-      //       'INACTIF': 'Inactif',
-      //       'PLANIFIE': 'Planifié',
-      //       'TERMINE': 'Terminé'
-      //     };
-      //     const color = colors[data] || 'secondary';
-      //     const text = texts[data] || data;
-      //     return `<span class="badge badge-${color} px-3 py-2">${text}</span>`;
-      //   }
-      // },
-           {
-  title: 'Commentaires',
-  data: 'commentaires',
-  className: 'text-left',
-  width: '200px' // Ajuste selon tes besoins
-},
-      
+      // {
+      //   title: 'Commentaires',
+      //   data: 'commentaires',
+      //   className: 'text-left',
+      //   width: '200px'
+      // }
     ],
-   
+
     drawCallback: () => {
       const loadLogo = (img: HTMLImageElement) => {
         const filename = img.getAttribute('data-filename');
@@ -434,20 +412,22 @@ initializeTable(): void {
         });
       };
 
-      // Properly typed iteration
       const logoElements = document.querySelectorAll('img.secure-logo');
       logoElements.forEach((element: Element) => {
         loadLogo(element as HTMLImageElement);
       });
-    }
+    },
+
+    // language: {
+    //   url: '//cdn.datatables.net/plug-ins/1.10.21/i18n/French.json'
+    // }
   };
 
+  setTimeout(() => {
+    this.datatableInstance = $('#seriesTable').DataTable(this.datatableConfig);
+  }, 0);
+}
 
-
-    language: {
-      url: '//cdn.datatables.net/plug-ins/1.10.21/i18n/French.json'
-    }
-  };
 
 
 // Helper function to format dates (add this to your component)
@@ -460,5 +440,68 @@ onDetail(id: number): void {
   console.log(id)
   this.router.navigate(['./', id], { relativeTo: this.route });
 }
+ onFileSelected(event: any): void {
+    const file = event.target.files[0];
+    if (file && this.isExcelFile(file)) {
+      this.selectedFile = file;
+      this.importStatus = '';
+    } else {
+      this.importStatus = '❌ Veuillez sélectionner un fichier Excel valide (.xlsx)';
+    }
+  }
+    isExcelFile(file: File): boolean {
+    return file.name.endsWith('.xlsx');
+  }
 
+// resetDataTable(): void {
+//   if (this.datatableInstance) {
+//     this.datatableInstance.destroy();
+//     this.datatableInstance = null;
+//     $('#dataTable').empty(); // Nettoie l'ancien contenu
+//   }
+// }
+onImport(): void {
+  if (!this.selectedFile) {
+    alert('⚠️ Veuillez sélectionner un fichier');
+    return;
+  }
+
+  if (!this.selectedAereportId) {
+    alert('⚠️ Veuillez sélectionner un aéroport d’arrivée.');
+    return;
+  }
+
+  // 1. Ouvrir le dialogue de chargement
+  const loadingDialogRef = this.dialog.open(LoadingDialogComponent, {
+    disableClose: true,
+    panelClass: 'transparent-dialog', // facultatif pour styliser
+  });
+
+  // 2. Lancer la requête
+  this.apiService.importSeriesFromExcel(this.selectedFile, this.selectedAereportId).subscribe({
+    next: (res) => {
+      loadingDialogRef.close(); // 3. Fermer la boîte de chargement
+
+      this.dialog.open(ImportResultDialogComponent, {
+        data: {
+          lignesEnregistrees: res.lignesEnregistrees,
+          lignesIgnorees: res.lignesIgnorees,
+          lignesTraitees: res.lignesTraitees,
+          erreurs: res.erreurs || []
+        }
+      });
+    },
+    error: (err) => {
+      loadingDialogRef.close(); // 3. Fermer aussi en cas d’erreur
+      console.error('Erreur d’importation :', err);
+      alert(`❌ ERREUR D'IMPORTATION\n${err?.message || 'Une erreur inconnue est survenue.'}`);
+    }
+  });
 }
+
+
+  ngOnDestroy(): void {
+    this.dtTrigger.unsubscribe();
+  }
+}
+

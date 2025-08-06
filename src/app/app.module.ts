@@ -27,6 +27,7 @@ function appInitializer(authService: AuthService) {
 @NgModule({
   declarations: [AppComponent],
   imports: [
+
     BrowserModule,
     BrowserAnimationsModule,
     TranslateModule.forRoot(),

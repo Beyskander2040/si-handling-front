@@ -20,3 +20,74 @@
   transform: translateY(-2px);
   box-shadow: 0 4px 8px rgba(0,0,0,0.08);
 }
+.logo-container {
+  transition: all 0.3s ease;
+}
+
+// .logo-container:hover {
+//   transform: scale(10);
+//   // box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+// }
+
+// .airline-logo {
+//   padding: 100px;
+// }
+
+// .initial-fallback {
+//   // background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+//   // color: #495057;
+//     // font-weight: 700;
+// }
+/* Styles globaux pour les formulaires */
+.filters-container {
+  background-color: #fcfcfc;
+  border: 1px solid #eaeaea;
+}
+
+.mat-form-field {
+  font-size: 0.9rem;
+}
+
+.mat-form-field-appearance-outline .mat-form-field-outline {
+  color: #e0e0e0;
+  background-color: white;
+}
+
+.mat-form-field-appearance-outline.mat-focused .mat-form-field-outline {
+  color: #3f51b5;
+}
+
+/* Style pour les badges */
+.badge {
+  font-size: 0.75em;
+  padding: 0.35em 0.65em;
+  font-weight: 500;
+}
+
+.bg-primary-soft {
+  background-color: rgba(63, 81, 181, 0.1);
+}
+
+/* Adaptation responsive */
+@media (max-width: 768px) {
+  .filters-container {
+    padding: 1rem;
+  }
+  
+  .mat-form-field {
+    margin-bottom: 0.5rem;
+  }
+}
+
+.mat-datepicker-content {
+  background-color: #263238 !important; /* fond bleu-gris foncé */
+  color: white !important;
+  border-radius: 8px;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.7);
+}
+
+/* Ajuster aussi les cellules sélectionnées */
+.mat-calendar-body-selected {
+  background-color: #ff4081 !important; /* rose */
+  color: white !important;
+}

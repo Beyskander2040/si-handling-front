@@ -34,41 +34,48 @@
 </div>
 
   <!-- Main Card -->
-  <div class="card shadow-lg border-0 rounded-3">
-    <!-- Airline Header -->
-    <div class="airline-header p-4 bg-light rounded-top-3">
-      <div class="d-flex align-items-center gap-4">
-        <div class="airline-logo-container bg-white p-2 rounded-3 shadow-sm">
-          <img *ngIf="logoUrl" 
-               [src]="logoUrl" 
-               class="airline-logo large-logo"
-               alt="Logo compagnie"
-               (error)="logoUrl = null" />
-          <div *ngIf="!logoUrl" class="airline-logo-fallback text-primary">
-            <i class="fas fa-plane"></i>
-          </div>
+  <div class="card shadow-lg border-0 rounded-3" *ngIf="vol">
+  <!-- Airline Header -->
+  <div class="airline-header p-4 bg-light rounded-top-3" *ngIf="vol.compagnie">
+    <div class="d-flex align-items-center gap-4">
+      <div class="airline-logo-container bg-white p-2 rounded-3 shadow-sm">
+        <img *ngIf="logoUrl" 
+             [src]="logoUrl" 
+             class="airline-logo large-logo"
+             alt="Logo compagnie"
+             (error)="logoUrl = null" />
+        <div *ngIf="!logoUrl" class="airline-logo-fallback text-primary">
+          <i class="fas fa-plane"></i>
+        </div>
+      </div>
+      <div>
+        <h3 class="mb-2">{{ vol.compagnie.nom }}</h3>
+        <div class="flight-route-badge">
+          <span class="departure-badge">
+            <i class="fas fa-plane-departure me-2"></i>
+            {{ vol.aeroportDepart.codeIATA }}
+          </span>
+          <i class="fas fa-arrow-right mx-3 text-muted"></i>
+          <span class="arrival-badge">
+            <i class="fas fa-plane-arrival me-2"></i>
+            {{ vol.aeroportArrivee.codeIATA }}
+          </span>
         </div>
         <div>
-          <h3 class="mb-2">{{ vol?.compagnie?.nom }}</h3>
-          <div class="flight-route-badge">
-            <span class="departure-badge">
-              <i class="fas fa-plane-departure me-2"></i>
-              {{ vol?.aeroportDepart?.codeIATA }}
-            </span>
-            <i class="fas fa-arrow-right mx-3 text-muted"></i>
-            <span class="arrival-badge">
-              <i class="fas fa-plane-arrival me-2"></i>
-              {{ vol?.aeroportArrivee?.codeIATA }}
-            </span>
-            
-          </div>
-           <div>
-           <p class="mb-1 fw-bold" style="font-size: 1.3rem">
-            Date du vol : {{ vol?.heurePlanifieeDepart | date:'yyyy/MM/dd' }}
-          </div>
+          <p class="mb-1 fw-bold" style="font-size: 1.3rem">
+            Date du vol : {{ vol.heurePlanifieeArrivee | date:'yyyy/MM/dd' }}
+          </p>
         </div>
       </div>
     </div>
+  </div>
+
+  <!-- Si compagnie est null -->
+  <div *ngIf="!vol.compagnie" class="p-4">
+    <h3 class="mb-2">Compagnie inconnue</h3>
+<p>Date du vol : {{ vol.dateVol | date:'yyyy/MM/dd' }}</p>
+  </div>
+</div>
 
     <div class="card-body p-0">
       <div class="row g-0">
@@ -98,7 +105,7 @@
                             {{ vol?.aeroportDepart?.ville }}, {{ vol?.aeroportDepart?.pays }}
                         </p>
                         <p class="text-muted small">Terminal : {{ vol?.terminalDepart?.nom }}</p>
-                        <p class="text-muted small">Jour de depart : {{ vol?.heurePlanifieeDepart | date:'yyyy/MM/dd' }}</p>
+                        <p class="text-muted small">Jour de depart : {{ vol?.dateVol | date:'yyyy/MM/dd' }}</p>
 
                       </div>
                       <div class="text-end">
@@ -129,7 +136,7 @@
     <i class="fas fa-map-marker-alt me-1"></i>
     {{ vol?.aeroportArrivee?.ville }}, {{ vol?.aeroportArrivee?.pays }}
   </p>
-                        <p class="text-muted small">Terminal : {{ vol?.terminalArrivee?.nom }}</p>
+                        <p class="text-muted small">Terminal : {{ vol?.terminalDepart?.nom }}</p>
                         <p class="text-muted small">Jour d'arrive : {{ vol?.heurePlanifieeArrivee | date:'yyyy/MM/dd' }}</p>
 
                       </div>
@@ -221,6 +228,10 @@
                       <p class="text-muted small mb-1">Capacité</p>
                       <p class="fw-semibold">{{ vol?.avion?.capacitePassagers }} </p>
                     </div>
+                       <div>
+                      <p class="text-muted small mb-1">Immatriculation</p>
+                      <p class="fw-semibold">{{ vol?.avion?.immatriculation }} </p>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -278,4 +289,3 @@
       </div>
     </div>
   </div>
-</div>

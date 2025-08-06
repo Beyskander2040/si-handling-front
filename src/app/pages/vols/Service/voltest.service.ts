@@ -25,6 +25,7 @@ export interface VolResponseDto {
   serieVol: SerieVolDTO;
   typeVol: TypeVol;
   code: string;
+  dateVol:Date;
 }
 export enum SatutVolDTO {
   ARRIVER = 'ARRIVER',
@@ -57,10 +58,11 @@ export interface VolRequestDto {
 }
  
 export enum TypeVol {
-  CHARTER = 'CHARTER',
-  REGULIER = 'REGULIER',
-  CARGO = 'CARGO',
-  PRIVE = 'PRIVE'
+  J = 'J', // Normal Service – Scheduled Passenger
+  C = 'C', // Passenger Only – Charter Passenger
+  B = 'B', // Shuttle Mode – Additional Flights Passenger
+  G = 'G', // Normal Service – Additional Flights Passenger
+  S = 'S'  // Shuttle Mode – Scheduled Passenger
 }
 export interface SerieVolDTO {
   id: number;
@@ -69,18 +71,24 @@ export interface SerieVolDTO {
   aeroportDepart: AeroportDTO;
   aeroportArrivee: AeroportDTO;
   avion: AvionDTO;
- joursSemaine: string[]; // 1 = Lundi ... 7 = Dimanche
+  joursSemaine: string[]; // 1 = Lundi ... 7 = Dimanche
   dateDebut: string; // ISO string (ou Date si tu préfères)
   dateFin: string;
   heureDepart: string; // 'HH:mm:ss'
   heureArrivee: string;
   statut: string;
   commentaires: string;
+typeVol: [TypeVol.J],  
+   terminal?: {
+    id?: number;
+    nom: string;
+  };
+
 }
 export interface VolDTO {
   id: number;
-  heurePlanifieeDepart: string; // ISO string
-  heurePlanifieeArrivee: string;
+  heurePlanifieeDepart: Date; // ISO string
+  heurePlanifieeArrivee: Date;
   statutVol: string;
   accompli: boolean;
 }
@@ -105,7 +113,7 @@ export interface DataTablesResponse {
   providedIn: 'root'
 })
 export class VoltestService {
-    private baseUrl = 'http://localhost:8222/api/vols';
+    private baseUrl = 'http://localhost:8080/api/vols';
     private authLocalStorageToken = `${environment.appVersion}-${environment.USERDATA_KEY}`;
 
 
@@ -155,7 +163,29 @@ getSerieVolDetails(id: number): Observable<SerieVolDetailsDTO> {
     catchError(this.handleError)
   );
 }
-/// Simple vol section 
+
+ importSeriesFromExcel(file: File, aeroportArriveeId: number): Observable<any> {
+  const formData = new FormData();
+  formData.append('file', file);
+  formData.append('aereportId', aeroportArriveeId.toString());
+
+  return this.http.post(`${this.baseUrl}/slotx`, formData, {
+    headers: this.getAuthHeaders(), // Assurez-vous que ce header n'inclut PAS 'Content-Type' : multipart/form-data est automatiquement géré
+    withCredentials: true
+  }).pipe(
+    tap(res => console.log('[importSeriesFromExcel] Response:', res)),
+    catchError(this.handleError)
+  );
+}
+
+
+
+
+
+/// Simple vol section
+
+
+
 getAllVolsIndiv(): Observable<VolResponseDto[]> {
   return this.http.get<VolResponseDto[]>(`${this.baseUrl}/allINDIV`, {
     headers: this.getAuthHeaders(),
@@ -219,7 +249,13 @@ deleteVol(id: number): Observable<void> {
     catchError(this.handleError)
   );
 }
-
+sendMvtMessage(dto: { message: string }): Observable<any> {
+  const url = `${this.baseUrl}/import-mvt`; // adapte selon ton endpoint
+  return this.http.post(url, dto, {
+    headers: this.getAuthHeaders(),
+    withCredentials: true
+  });
+}
 
     private handleError(error: any): Observable<never> {
     console.error('[SerieVolService] Error:', error);

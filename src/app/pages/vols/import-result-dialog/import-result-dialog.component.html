@@ -1,0 +1,63 @@
+<h2 mat-dialog-title class="flex items-center gap-3 text-xl font-semibold text-gray-800">
+  <mat-icon class="text-blue-600">cloud_upload</mat-icon>
+  Résultat de l'importation
+</h2>
+
+<mat-dialog-content class="pt-4 pb-6">
+  <!-- Résumé global -->
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+    <!-- Enregistrées -->
+    <div class="rounded-xl shadow-sm border-l-4 border-green-500 bg-green-50 p-4">
+      <div class="flex items-center gap-2 text-green-700 mb-2">
+        <mat-icon>check_circle</mat-icon>
+        <h3 class="text-lg font-medium">Enregistrées</h3>
+      </div>
+      <p class="text-3xl font-bold text-green-900">{{ data.lignesEnregistrees }}</p>
+    </div>
+
+    <!-- Ignorées -->
+    <div class="rounded-xl shadow-sm border-l-4 border-yellow-500 bg-yellow-50 p-4">
+      <div class="flex items-center gap-2 text-yellow-700 mb-2">
+        <mat-icon>warning</mat-icon>
+        <h3 class="text-lg font-medium">Ignorées</h3>
+      </div>
+      <p class="text-3xl font-bold text-yellow-900">{{ data.lignesIgnorees }}</p>
+    </div>
+
+    <!-- Total -->
+    <div class="rounded-xl shadow-sm border-l-4 border-blue-500 bg-blue-50 p-4">
+      <div class="flex items-center gap-2 text-blue-700 mb-2">
+        <mat-icon>summarize</mat-icon>
+        <h3 class="text-lg font-medium">Total</h3>
+      </div>
+      <p class="text-3xl font-bold text-blue-900">{{ data.lignesTraitees }}</p>
+    </div>
+  </div>
+
+  <!-- Section erreurs -->
+  <div *ngIf="data.erreurs?.length > 0" class="rounded-xl border border-red-300 bg-red-50 p-4">
+    <div class="flex items-center gap-2 text-red-700 mb-3">
+      <mat-icon>error</mat-icon>
+      <h3 class="text-lg font-medium">Erreurs rencontrées</h3>
+    </div>
+
+    <div class="max-h-48 overflow-y-auto text-sm pr-2">
+      <ul class="space-y-2 list-disc list-inside text-red-800">
+        <li *ngFor="let err of data.erreurs">{{ err }}</li>
+      </ul>
+    </div>
+
+    <p *ngIf="data.erreurs.length >= 5" class="text-xs text-red-600 mt-2">
+      ⚠️ Seules les premières erreurs sont affichées
+    </p>
+  </div>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end" class="p-4 border-t border-gray-200">
+  <button mat-stroked-button mat-dialog-close class="btn btn-danger">
+    Fermer
+  </button>
+  <!-- <button mat-flat-button color="primary" mat-dialog-close class="!bg-blue-600 text-white hover:!bg-blue-700">
+    Compris
+  </button> -->
+</mat-dialog-actions>

@@ -45,6 +45,8 @@ logosMap: { [key: string]: string } = {};
   noticeSwal!: SwalComponent;
 
   swalOptions: SweetAlertOptions = {};
+    showForm: boolean = false;
+
   selectedLogoFile!: File | null;
 filters = {
   nom: null,
@@ -63,7 +65,7 @@ searchControl = new FormControl('');
   // ngOnDestroy(): void {
   //   throw new Error('Method not implemented.');
   // }
-showContactModal = false;
+showContactModal = false; 
 selectedCompany: CompagnieAerienneDTO | null = null;
 
 closeModal(): void {
@@ -277,10 +279,9 @@ search() {
   }
 
 edit(id: number) {
-  this.apiService.getCompagnieById(id).subscribe((compagnie: CompagnieAerienneDTO) => {
-    this.Icomagnie = compagnie;
-    
-  });
+     this.router.navigate(['./edit', id],{ relativeTo: this.route });
+
+
 }
 onDetail(id: number): void {
   this.router.navigate(['./', id], { relativeTo: this.route });
@@ -289,19 +290,11 @@ onDetail(id: number): void {
 addContact() {
   this.Icomagnie.contacts.push({ nom: '', fonction: '', email: '', telephone: '' });
 }
-removeContact(index: number) {
-  this.Icomagnie.contacts.splice(index, 1);
-}
+
   create() {
-     this.Icomagnie = { id: 0, nom: '',logo:'',codeIata:'',codeIcao:'' ,pays:'',type:'',adresseOperationnelle:'',statut:'',dateCreationSI:'',remarques:'',contacts: [
-  {
-    nom: '',
-    fonction: '',
-    email: '',
-    telephone: ''
-  }
-]};
-       this.logoFile = null; // reset file input
+   
+     this.router.navigate(['./new'],{ relativeTo: this.route });
+
 
   }
 onLogoSelected(event: Event): void {

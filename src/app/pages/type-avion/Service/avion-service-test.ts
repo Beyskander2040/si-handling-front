@@ -18,6 +18,8 @@ export interface AvionDTO {
   moteurType: string;
   nombreMoteurs: number;
   statut: string;
+  immatriculation:string;
+
 }
 export interface DataTablesResponse {
     draw?: number;
@@ -31,7 +33,7 @@ export interface DataTablesResponse {
 })
 
 export class AvionServiceTest {
-   private baseUrl = 'http://localhost:8222/api/typeAvion';
+   private baseUrl = 'http://localhost:8080/api/typeAvion';
      private authLocalStorageToken = `${environment.appVersion}-${environment.USERDATA_KEY}`;
 
     constructor(private http: HttpClient) { }

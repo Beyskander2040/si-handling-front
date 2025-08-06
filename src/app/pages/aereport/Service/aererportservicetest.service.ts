@@ -6,7 +6,7 @@ import { environment } from 'src/environments/environment';
 export interface AeroportDTO {
   id: number|null;
   nom: string;
-  codeIATA: string;
+  codeIATA?: string;
   ville: string;
   pays: string;
   terminaux: TerminalDTO[];
@@ -27,7 +27,7 @@ export interface DataTablesResponse {
   providedIn: 'root'
 })
 export class AererportservicetestService {
-     private baseUrl = 'http://localhost:8222/api/aereport';
+     private baseUrl = 'http://localhost:8080/api/aereport';
        private authLocalStorageToken = `${environment.appVersion}-${environment.USERDATA_KEY}`;
 
   constructor(private http: HttpClient) { }

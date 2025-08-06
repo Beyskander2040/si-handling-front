@@ -2,248 +2,105 @@
     <div class="card-header border-0 pt-6">
         <div class="card-title">
             <div class="d-flex align-items-center position-relative my-1">
-                <app-keenicon name="magnifier" class="fs-3 position-absolute ms-5"></app-keenicon>
-                <input type="text" data-action="filter" class="form-control form-control-solid w-250px ps-12" placeholder="Search Profiles">
+                <span class="svg-icon svg-icon-2 position-absolute ms-4">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+                        <rect opacity="0.5" x="17.0365" y="15.1223" width="8.15546" height="2" rx="1" transform="rotate(45 17.0365 15.1223)" fill="currentColor"></rect>
+                        <path d="M11 19C6.55556 19 3 15.4444 3 11C3 6.55556 6.55556 3 11 3C15.4444 3 19 6.55556 19 11C19 15.4444 15.4444 19 11 19ZM11 5C7.53333 5 5 7.53333 5 11C5 14.4667 7.53333 17 11 17C14.4667 17 17 14.4667 17 11C17 7.53333 14.4667 5 11 5Z" fill="currentColor"></path>
+                    </svg>
+                </span>
+                <input type="text" data-action="filter" class="form-control form-control-solid w-250px ps-12" placeholder="Rechercher des séries de vols...">
             </div>
         </div>
         <div class="card-toolbar">
-            <div class="d-flex justify-content-end">
-                <button type="button" class="btn btn-primary" data-action="create" (click)="create()">
-                          Ajouter Serie vol                </button>
+            <div class="d-flex justify-content-end gap-4">
+                <button type="button" class="btn btn-primary d-flex align-items-center" routerLink="create">
+                    <span class="svg-icon svg-icon-2 me-2">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+                            <rect opacity="0.5" x="11" y="18" width="12" height="2" rx="1" transform="rotate(-90 11 18)" fill="currentColor"></rect>
+                            <rect x="6" y="11" width="12" height="2" rx="1" fill="currentColor"></rect>
+                        </svg>
+                    </span>
+                    Ajouter Série Vol
+                </button>
+                
+                <div class="dropdown">
+                                        <button class="btn btn-secondary d-flex align-items-center" data-bs-toggle="modal" data-bs-target="#importModal">
+  <span class="svg-icon svg-icon-2 me-2">
+    <!-- Icône Import -->
+    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none">
+      <path opacity="0.3" d="M19 22H5..." fill="currentColor" />
+      <path d="M15 8H20..." fill="currentColor" />
+    </svg>
+  </span>
+  Importer SLOTX
+</button>
+                    <div class="dropdown-menu dropdown-menu-end p-4 w-300px" aria-labelledby="importDropdown">
+                        <h5 class="mb-3">Importer série de vols</h5>
+                        
+    
+                        <div *ngIf="importStatus" class="alert alert-{{importStatus.includes('succès') ? 'success' : 'danger'}} mt-3 mb-0 p-2">
+                            {{ importStatus }}
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
+<!-- MODALE IMPORT -->
+<div class="modal fade" id="importModal" tabindex="-1" aria-labelledby="importModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="importModalLabel">Importer une série de vols</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+      </div>
+      <div class="modal-body">
+        <!-- Sélection de l'aéroport -->
+        <div class="mb-3">
+          <label for="aereportSelect" class="form-label">Aéroport d’arrivée</label>
+          <select id="aereportSelect" class="form-select" [(ngModel)]="selectedAereportId">
+            <option [ngValue]="null">-- Choisir --</option>
+            <option *ngFor="let aer of aereports" [ngValue]="aer.id">
+              {{ aer.nom }} ({{ aer.codeIATA }})
+            </option>
+          </select>
+        </div>
 
-    <div class="card-body pt-0">
-        <app-crud [datatableConfig]="datatableConfig" route="/apps/serievols" (deleteEvent)="delete($event)" (editEvent)="edit($event)" (createEvent)="create()" (detailEvent)="onDetail($event)" [reload]="reloadEvent" [modal]="formModal"></app-crud>
+        <!-- Choix du fichier Excel -->
+        <div class="mb-3">
+          <label for="fileInput" class="form-label">Fichier Excel (.xlsx)</label>
+        <label for="fileInput" class="form-label">Fichier Excel (.xlsx)</label>
+        <input type="file" class="form-control" id="fileInput" (change)="onFileSelected($event)" accept=".xlsx">
+         </div>
+
+        <!-- Message d’erreur ou de succès -->
+        <div *ngIf="importStatus" class="alert mt-2"
+             [ngClass]="{'alert-success': importStatus.includes('succès'), 'alert-danger': !importStatus.includes('succès')}">
+          {{ importStatus }}
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+        <button type="button" class="btn btn-primary" (click)="onImport()" [disabled]="!selectedAereportId || !selectedFile">
+          Importer
+        </button>
+      </div>
     </div>
+  </div>
 </div>
 
-<swal #noticeSwal [swalOptions]="swalOptions"></swal>
+    <div class="card-body pt-0">
+        <app-crud 
+            [datatableConfig]="datatableConfig" 
+            route="/apps/serievols" 
+            (deleteEvent)="delete($event)" 
+            (editEvent)="edit($event)" 
+            (createEvent)="create()" 
+            (detailEvent)="onDetail($event)" 
+            [reload]="reloadEvent" 
+            [modal]="formModal">
+        </app-crud>
+    </div>
 
-<ng-template #serieVolModal let-modal>
-    <form #serieVolForm="ngForm" (ngSubmit)="onSerieVolSubmit($event, serieVolForm)">
-        <div class="modal-header">
-            <h4 class="modal-title" id="modal-basic-title">{{ iserieVol.id ? 'Modifier' : 'Créer' }} Série de Vols</h4>
-            <button type="button" class="btn-close" aria-label="Close" (click)="modal.dismiss('Cross click')"></button>
-        </div>
-        <div class="modal-body">
-            <div class="d-flex flex-column scroll-y me-n7 pe-7 mw-650px" 
-                 data-kt-scroll="true" data-kt-scroll-activate="{default: false, lg: true}" 
-                 data-kt-scroll-max-height="auto" data-kt-scroll-dependencies="#kt_modal_update_customer_header" 
-                 data-kt-scroll-wrappers="#kt_modal_update_customer_scroll"
-                 data-kt-scroll-offset="300px">
-                
-                <!-- Informations de base -->
-                <div class="fw-bold fs-3 rotate collapsible mb-7" data-bs-toggle="collapse" role="button" 
-                     (click)="basicInfoCollapse.toggle()" [attr.aria-expanded]="!isBasicInfoCollapsed" 
-                     aria-controls="basic_info_section">
-                    Informations de Base
-                    <span class="ms-2 rotate-180">
-                        <i class="ki-duotone ki-down fs-3" [ngClass]="{ 'ki-up': !isBasicInfoCollapsed }"></i>
-                    </span>
-                </div>
-                
-                <div class="collapse show" #basicInfoCollapse="ngbCollapse" [(ngbCollapse)]="isBasicInfoCollapsed">
-                    <div class="row g-5 mb-7">
-                        <div class="col-md-6 fv-row">
-                            <label class="required fs-6 fw-semibold mb-2">Code Vol</label>
-                            <input type="text" class="form-control form-control-solid" 
-                                   name="codeVol" [(ngModel)]="iserieVol.codeVol" 
-                                   #codeVol="ngModel" required>
-                        </div>
-                        
-                        <div class="col-md-6 fv-row">
-                            <label class="required fs-6 fw-semibold mb-2">Compagnie</label>
-                            <select class="form-select form-select-solid" 
-                                    name="compagnie" [(ngModel)]="iserieVol.compagnie.id" 
-                                    #compagnie="ngModel" required>
-                                <option value="">Sélectionner une compagnie</option>
-                                <option *ngFor="let comp of compagnies" [value]="comp.id">{{ comp.nom }}</option>
-                            </select>
-                        </div>
-                    </div>
-                </div>
-                
-                <!-- Aéroports -->
-                <div class="fw-bold fs-3 rotate collapsible mb-7" data-bs-toggle="collapse" role="button" 
-                     (click)="airportsCollapse.toggle()" [attr.aria-expanded]="!isAirportsCollapsed" 
-                     aria-controls="airports_section">
-                    Aéroports
-                    <span class="ms-2 rotate-180">
-                        <i class="ki-duotone ki-down fs-3" [ngClass]="{ 'ki-up': !isAirportsCollapsed }"></i>
-                    </span>
-                </div>
-                
-                <div class="collapse show" #airportsCollapse="ngbCollapse" [(ngbCollapse)]="isAirportsCollapsed">
-                    <div class="row g-5 mb-7">
-                        <div class="col-md-6 fv-row">
-                            <label class="required fs-6 fw-semibold mb-2">Aéroport de Départ</label>
-                            <select class="form-select form-select-solid" 
-                                    name="aeroportDepart" [(ngModel)]="iserieVol.aeroportDepart.id" 
-                                    #aeroportDepart="ngModel" required>
-                                <option value="">Sélectionner un aéroport</option>
-                                <option *ngFor="let airport of aeroports" [value]="airport.id">
-                                    {{ airport.nom }} ({{ airport.codeIATA }})
-                                </option>
-                            </select>
-                        </div>
-                        
-                        <div class="col-md-6 fv-row">
-                            <label class="required fs-6 fw-semibold mb-2">Aéroport d'Arrivée</label>
-                            <select class="form-select form-select-solid" 
-                                    name="aeroportArrivee" [(ngModel)]="iserieVol.aeroportArrivee.id" 
-                                    #aeroportArrivee="ngModel" required>
-                                <option value="">Sélectionner un aéroport</option>
-                                <option *ngFor="let airport of aeroports" [value]="airport.id">
-                                    {{ airport.nom }} ({{ airport.codeIATA }})
-                                </option>
-                            </select>
-                        </div>
-                    </div>
-                </div>
-                
-                <!-- Avion -->
-                <div class="fw-bold fs-3 rotate collapsible mb-7" data-bs-toggle="collapse" role="button" 
-                     (click)="airplaneCollapse.toggle()" [attr.aria-expanded]="!isAirplaneCollapsed" 
-                     aria-controls="airplane_section">
-                    Avion
-                    <span class="ms-2 rotate-180">
-                        <i class="ki-duotone ki-down fs-3" [ngClass]="{ 'ki-up': !isAirplaneCollapsed }"></i>
-                    </span>
-                </div>
-                
-                <div class="collapse show" #airplaneCollapse="ngbCollapse" [(ngbCollapse)]="isAirplaneCollapsed">
-                    <div class="row g-5 mb-7">
-                        <div class="col-md-12 fv-row">
-                            <label class="required fs-6 fw-semibold mb-2">Type d'Avion</label>
-                            <select class="form-select form-select-solid" 
-                                    name="avion" [(ngModel)]="iserieVol.avion.id" 
-                                    #avion="ngModel" required>
-                                <option value="">Sélectionner un type d'avion</option>
-                                <option *ngFor="let plane of avions" [value]="plane.id">
-                                    {{ plane.modele }} ({{ plane.constructeur }} - {{ plane.codeType }})
-                                </option>
-                            </select>
-                        </div>
-                    </div>
-                </div>
-                
-                <!-- Période et Horaires -->
-                <div class="fw-bold fs-3 rotate collapsible mb-7" data-bs-toggle="collapse" role="button" 
-                     (click)="scheduleCollapse.toggle()" [attr.aria-expanded]="!isScheduleCollapsed" 
-                     aria-controls="schedule_section">
-                    Période et Horaires
-                    <span class="ms-2 rotate-180">
-                        <i class="ki-duotone ki-down fs-3" [ngClass]="{ 'ki-up': !isScheduleCollapsed }"></i>
-                    </span>
-                </div>
-                
-                <div class="collapse show" #scheduleCollapse="ngbCollapse" [(ngbCollapse)]="isScheduleCollapsed">
-                    <div class="row g-5 mb-7">
-                        <div class="col-md-6 fv-row">
-                            <label class="required fs-6 fw-semibold mb-2">Date de Début</label>
-                            <input type="date" class="form-control form-control-solid" 
-                                   name="dateDebut" [(ngModel)]="iserieVol.dateDebut" 
-                                   #dateDebut="ngModel" required>
-                        </div>
-                        
-                        <div class="col-md-6 fv-row">
-                            <label class="required fs-6 fw-semibold mb-2">Date de Fin</label>
-                            <input type="date" class="form-control form-control-solid" 
-                                   name="dateFin" [(ngModel)]="iserieVol.dateFin" 
-                                   #dateFin="ngModel" required>
-                        </div>
-                        
-                        <div class="col-md-6 fv-row">
-                            <label class="required fs-6 fw-semibold mb-2">Heure de Départ</label>
-                            <input type="time" class="form-control form-control-solid" 
-                                   name="heureDepart" [(ngModel)]="iserieVol.heureDepart" 
-                                   #heureDepart="ngModel" required>
-                        </div>
-                        
-                        <div class="col-md-6 fv-row">
-                            <label class="required fs-6 fw-semibold mb-2">Heure d'Arrivée</label>
-                            <input type="time" class="form-control form-control-solid" 
-                                   name="heureArrivee" [(ngModel)]="iserieVol.heureArrivee" 
-                                   #heureArrivee="ngModel" required>
-                        </div>
-                    </div>
-                </div>
-                
-                <!-- Jours de la semaine -->
-                <div class="fw-bold fs-3 rotate collapsible mb-7" data-bs-toggle="collapse" role="button" 
-                     (click)="daysCollapse.toggle()" [attr.aria-expanded]="!isDaysCollapsed" 
-                     aria-controls="days_section">
-                    Jours d'Opération
-                    <span class="ms-2 rotate-180">
-                        <i class="ki-duotone ki-down fs-3" [ngClass]="{ 'ki-up': !isDaysCollapsed }"></i>
-                    </span>
-                </div>
-                
-                <div class="collapse show" #daysCollapse="ngbCollapse" [(ngbCollapse)]="isDaysCollapsed">
-                    <div class="row g-5 mb-7">
-                        <div class="col-md-12 fv-row">
-                            <label class="required fs-6 fw-semibold mb-2">Jours de vol</label>
-                            <div class="d-flex flex-wrap gap-2">
-                                <label *ngFor="let day of joursSemaine" class="form-check form-check-custom form-check-solid">
-                                    <input class="form-check-input" type="checkbox" 
-                                           [value]="day" [checked]="iserieVol.joursSemaine.includes(day)"
-                                           (change)="toggleJourSemaine(day)"/>
-                                    <span class="form-check-label">{{ day }}</span>
-                                </label>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                
-                <!-- Statut et Commentaires -->
-                <div class="fw-bold fs-3 rotate collapsible mb-7" data-bs-toggle="collapse" role="button" 
-                     (click)="statusCollapse.toggle()" [attr.aria-expanded]="!isStatusCollapsed" 
-                     aria-controls="status_section">
-                    Statut et Commentaires
-                    <span class="ms-2 rotate-180">
-                        <i class="ki-duotone ki-down fs-3" [ngClass]="{ 'ki-up': !isStatusCollapsed }"></i>
-                    </span>
-                </div>
-                
-                <div class="collapse show" #statusCollapse="ngbCollapse" [(ngbCollapse)]="isStatusCollapsed">
-                    <div class="row g-5 mb-7">
-                        <div class="col-md-6 fv-row">
-                            <label class="required fs-6 fw-semibold mb-2">Statut</label>
-                            <select class="form-select form-select-solid" 
-                                    name="statut" [(ngModel)]="iserieVol.statut" 
-                                    #statut="ngModel" required>
-                                <option value="">Sélectionner un statut</option>
-                                <option value="ACTIF">Actif</option>
-                                <option value="INACTIF">Inactif</option>
-                                <option value="PLANIFIE">Planifié</option>
-                                <option value="TERMINE">Terminé</option>
-                            </select>
-                        </div>
-                        
-                        <div class="col-md-12 fv-row">
-                            <label class="fs-6 fw-semibold mb-2">Commentaires</label>
-                            <textarea class="form-control form-control-solid" rows="3"
-                                      name="commentaires" [(ngModel)]="iserieVol.commentaires" 
-                                      #commentaires="ngModel"></textarea>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="modal-footer flex-center">
-            <button type="reset" class="btn btn-light me-3" (click)="modal.dismiss('cancel')">
-                Annuler
-            </button>
-            <button type="submit" class="btn btn-primary" [attr.data-kt-indicator]="isLoading ? 'on' : 'off'">
-                <span class="indicator-label">
-                    {{ iserieVol.id ? 'Mettre à jour' : 'Enregistrer' }}
-                </span>
-                <span class="indicator-progress">
-                    Veuillez patienter... <span class="spinner-border spinner-border-sm align-middle ms-2"></span>
-                </span>
-            </button>
-        </div>
-    </form>
-</ng-template>
+</div>

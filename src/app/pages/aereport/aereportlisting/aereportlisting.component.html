@@ -131,24 +131,22 @@ ajouter aereport                </button>
                                     </div>
                                 </div>
                                 
-                                <div class="col-md-6 fv-row">
-                                    <label class="required fs-6 fw-semibold mb-2">Country</label>
-                                    <select class="form-select form-select-solid" 
-                                            name="pays" 
-                                            [(ngModel)]="Iaereport.pays" 
-                                            #pays="ngModel" 
-                                            required>
-                                        <option value="" disabled selected>Select country</option>
-                                        <option value="France">France</option>
-                                        <option value="Germany">Germany</option>
-                                        <option value="USA">United States</option>
-                                        <option value="UK">United Kingdom</option>
-                                        <option value="Other">Other</option>
-                                    </select>
-                                    <div *ngIf="pays.invalid && (pays.dirty || pays.touched)" class="fv-plugins-message-container">
-                                        <div class="fv-help-block">Country is required</div>
-                                    </div>
-                                </div>
+                             <div class="col-md-6 fv-row">
+    <label class="required fs-6 fw-semibold mb-2">Country</label>
+    <input 
+        type="text" 
+        class="form-control form-control-solid"
+        name="pays"
+        [(ngModel)]="Iaereport.pays"
+        #pays="ngModel"
+        required
+        placeholder="Enter country" />
+    
+    <div *ngIf="pays.invalid && (pays.dirty || pays.touched)" class="fv-plugins-message-container">
+        <div class="fv-help-block">Country is required</div>
+    </div>
+</div>
+
                             </div>
                         </div>
                     </div>

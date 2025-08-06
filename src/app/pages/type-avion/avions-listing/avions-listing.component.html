@@ -46,12 +46,20 @@
                 
                 <div class="collapse show" #basicInfoCollapse="ngbCollapse" [(ngbCollapse)]="isBasicInfoCollapsed">
                     <div class="row g-5 mb-7">
+                               <div class="col-md-6 fv-row">
+                            <label class="required fs-6 fw-semibold mb-2">immatriculation</label>
+                            <input type="text" class="form-control form-control-solid" 
+                                   name="immatriculation" [(ngModel)]="Iavion.immatriculation
+                                   " 
+                                   #codeType="ngModel" required>
+                        </div>
                         <div class="col-md-6 fv-row">
                             <label class="required fs-6 fw-semibold mb-2">Code Type</label>
                             <input type="text" class="form-control form-control-solid" 
                                    name="codeType" [(ngModel)]="Iavion.codeType" 
                                    #codeType="ngModel" required>
                         </div>
+                        
                         
                         <div class="col-md-6 fv-row">
                             <label class="required fs-6 fw-semibold mb-2">Constructeur</label>
@@ -104,7 +112,7 @@ Capacité                    <span class="ms-2 rotate-180">
                 </div>
                 
                 <!-- Performance Section -->
-                <div class="fw-bold fs-3 rotate collapsible mb-7" data-bs-toggle="collapse" role="button" 
+                <!-- <div class="fw-bold fs-3 rotate collapsible mb-7" data-bs-toggle="collapse" role="button" 
                      (click)="performanceCollapse.toggle()" [attr.aria-expanded]="!isPerformanceCollapsed" 
                      aria-controls="performance_section">
                     Performance
@@ -129,7 +137,7 @@ Capacité                    <span class="ms-2 rotate-180">
                                    #vitesseCroisiere="ngModel" required min="1">
                         </div>
                     </div>
-                </div>
+                </div> -->
                 
                 <!-- Dimensions Section -->
                 <div class="fw-bold fs-3 rotate collapsible mb-7" data-bs-toggle="collapse" role="button" 
@@ -160,7 +168,7 @@ Capacité                    <span class="ms-2 rotate-180">
                 </div>
                 
                 <!-- Engine Section -->
-                <div class="fw-bold fs-3 rotate collapsible mb-7" data-bs-toggle="collapse" role="button" 
+                <!-- <div class="fw-bold fs-3 rotate collapsible mb-7" data-bs-toggle="collapse" role="button" 
                      (click)="engineCollapse.toggle()" [attr.aria-expanded]="!isEngineCollapsed" 
                      aria-controls="engine_section">
                     Engine Specifications
@@ -191,19 +199,19 @@ Capacité                    <span class="ms-2 rotate-180">
                                    #nombreMoteurs="ngModel" required min="1" max="8">
                         </div>
                     </div>
-                </div>
+                </div> -->
                 
                 <!-- Status Section -->
-                <div class="fw-bold fs-3 rotate collapsible mb-7" data-bs-toggle="collapse" role="button" 
+                <!-- <div class="fw-bold fs-3 rotate collapsible mb-7" data-bs-toggle="collapse" role="button" 
                      (click)="statusCollapse.toggle()" [attr.aria-expanded]="!isStatusCollapsed" 
                      aria-controls="status_section">
                     Status
                     <span class="ms-2 rotate-180">
                         <i class="ki-duotone ki-down fs-3" [ngClass]="{ 'ki-up': !isStatusCollapsed }"></i>
                     </span>
-                </div>
+                </div> -->
                 
-                <div class="collapse show" #statusCollapse="ngbCollapse" [(ngbCollapse)]="isStatusCollapsed">
+                <!-- <div class="collapse show" #statusCollapse="ngbCollapse" [(ngbCollapse)]="isStatusCollapsed">
                     <div class="row g-5 mb-7">
                         <div class="col-md-6 fv-row">
                             <label class="required fs-6 fw-semibold mb-2">Status</label>
@@ -216,7 +224,7 @@ Capacité                    <span class="ms-2 rotate-180">
                             </select>
                         </div>
                     </div>
-                </div>
+                </div> -->
             </div>
         </div>
         <div class="modal-footer flex-center">

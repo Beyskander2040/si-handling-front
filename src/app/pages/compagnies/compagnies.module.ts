@@ -10,25 +10,21 @@ import { CrudModule } from 'src/app/modules/crud/crud.module';
 import { SharedModule } from 'src/app/_metronic/shared/shared.module';
 import { CompagnieDetailsComponent } from './compagnie-details/compagnie-details.component';
 import { CompagnieHistoriqueComponent } from './compagnie-historique/compagnie-historique.component';
+import { FormComponent } from './form/form.component';
 
 
 @NgModule({
-  declarations: [CompagniesListingComponent,CompagnieDetailsComponent,CompagnieHistoriqueComponent],
+  declarations: [CompagniesListingComponent,CompagnieDetailsComponent,CompagnieHistoriqueComponent,FormComponent],
   imports: [
     CommonModule,
     FormsModule,
     ReactiveFormsModule,
  RouterModule.forChild([
-      {
-        path: '',
-        component: CompagniesListingComponent ,
-      },
-          { path: ':id/historique', component: CompagnieHistoriqueComponent },
-
-      {
-        path: ':id',
-        component: CompagnieDetailsComponent,
-      },
+      { path: '',component: CompagniesListingComponent },
+      { path: ':id/historique', component: CompagnieHistoriqueComponent },
+      { path: 'new', component: FormComponent },
+      { path: 'edit/:id', component: FormComponent },
+      { path: ':id',component: CompagnieDetailsComponent},
 
     ]),
     CrudModule,

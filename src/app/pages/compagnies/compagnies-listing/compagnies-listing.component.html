@@ -1,257 +1,60 @@
 <div class="card">
-    <div class="card-header border-0 pt-6">
-        <!--begin::Card title-->
-        <div class="card-title">
-            <!--begin::Search-->
-  <div class="row mb-4">
-  <div class="col">
-    <input type="text" [(ngModel)]="filters.nom" (ngModelChange)="search()" class="form-control" placeholder="Nom compagnie">
-  </div>
-  <div class="col">
-    <input type="text" [(ngModel)]="filters.codeIata" (ngModelChange)="search()" class="form-control" placeholder="Code IATA">
-  </div>
-  <div class="col">
-    <select [(ngModel)]="filters.type" (ngModelChange)="search()" class="form-control" placeholder="types">
-      <option value="">Tous les types</option>
-      <option value="Régulière">Régulière</option>
-      <option value="Low-cost">Low-cost</option>
-      <option value="Charter">Charter</option>
-      <option value="Cargo">Cargo</option>
-    </select>
-  </div>
-  <div class="col">
-    <input type="text" [(ngModel)]="filters.pays" (ngModelChange)="search()" class="form-control" placeholder="Pays">
-  </div>
-  <div class="col">
-
-    <select [(ngModel)]="filters.statut" (ngModelChange)="search()" class="form-control" >
-      <option value=""> Tous les statuts</option>
-      <option value="Active">Active</option>
-      <option value="Désactivée">Désactivée</option>
-      <option value="Suspendue">Suspendue</option>
-    </select>
-<!-- <button class="btn btn-primary" (click)="search()">Rechercher</button> -->
-
-  </div>
-</div>
-
-            <!--end::Search-->
+  <div class="card-header border-0 pt-6">
+    <div class="card-title w-100">
+      <div class="row g-4 align-items-center">
+        <div class="col-md">
+          <!-- <input type="text" [(ngModel)]="filters.nom" (ngModelChange)="search()" class="form-control form-control-solid" placeholder="Nom compagnie"> -->
         </div>
-        <!--begin::Card title-->
-
-        <!--begin::Card toolbar-->
-        <div class="card-toolbar">
-            <!--begin::Toolbar-->
-            <div class="d-flex justify-content-end">
-                <!--begin::Add permission-->
-                <button type="button" class="btn btn-primary" data-action="create">
-                    Add compagnie
-                </button>
-                <!--end::Add permission-->
-            </div>
-            <!--end::Toolbar-->
+        <div class="col-md">
+          <!-- <input type="text" [(ngModel)]="filters.codeIata" (ngModelChange)="search()" class="form-control form-control-solid" placeholder="Code IATA"> -->
         </div>
-        <!--end::Card toolbar-->
-    </div>
-
-    <div class="card-body pt-0">
-        <app-crud [datatableConfig]="datatableConfig" route="/apps/compagnies" (deleteEvent)="delete($event)" (editEvent)="edit($event)" (createEvent)="create()"  (detailEvent)="onDetail($event)" [reload]="reloadEvent" [modal]="formModal"></app-crud>
-    </div>
-</div>
-
-<swal #noticeSwal [swalOptions]="swalOptions">
-</swal>
-
-<ng-template #formModal let-modal>
-    <form #myForm="ngForm" (ngSubmit)="onSubmit($event, myForm)">
-      <div class="modal-header">
-        <h4 class="modal-title" id="modal-basic-title">compagnies Details</h4>
-        <button type="button" class="btn-close" aria-label="Close" (click)="modal.dismiss('Cross click')"></button>
-      </div>
-      <div class="modal-body">
-        <div class="d-flex flex-column scroll-y me-n7 pe-7 mw-650px" id="kt_modal_update_customer_scroll" data-kt-scroll="true" data-kt-scroll-activate="{default: false, lg: true}" data-kt-scroll-max-height="auto" data-kt-scroll-dependencies="#kt_modal_update_customer_header" data-kt-scroll-wrappers="#kt_modal_update_customer_scroll"
-          data-kt-scroll-offset="300px">
-          <!--begin::User toggle-->
-          <div class="fw-bold fs-3 rotate collapsible mb-7" data-bs-toggle="collapse" role="button" (click)="collapse1.toggle()" [attr.aria-expanded]="!isCollapsed1" aria-controls="kt_modal_update_customer_user_info">Create Compagnie 
-            <span class="ms-2 rotate-180">
-              <i class="ki-duotone ki-down fs-3" [ngClass]="{ 'ki-up': !isCollapsed1 }"></i>
-            </span>
-          </div>
-          <!--end::User toggle-->
-          <!--begin::User form-->
-          <div class="collapse show" #collapse1="ngbCollapse" [(ngbCollapse)]="isCollapsed1">
-            <div class="modal-body">
-              <ul class="nav nav-tabs mb-3" id="compagnieTabs" role="tablist">
-                <li class="nav-item" role="presentation">
-                  <button class="nav-link active" id="general-tab" data-bs-toggle="tab" data-bs-target="#general" type="button" role="tab" aria-controls="general" aria-selected="true">Général</button>
-                </li>
-                <li class="nav-item" role="presentation">
-                  <button class="nav-link" id="contact-tab" data-bs-toggle="tab" data-bs-target="#contact" type="button" role="tab" aria-controls="contact" aria-selected="false">Contact</button>
-                </li>
-              </ul>
-              
-              <div class="tab-content" id="compagnieTabsContent">
-                <!-- General Tab -->
-                <div class="tab-pane fade show active" id="general" role="tabpanel" aria-labelledby="general-tab">
-                  <div class="mb-3">
-                    <label class="form-label">Nom</label>
-                    <input type="text" class="form-control" name="nom" [(ngModel)]="Icomagnie.nom" required />
-                  </div>
-                  <div class="mb-3">
-                    <label class="form-label">Code IATA</label>
-                    <input type="text" class="form-control" name="codeIata" [(ngModel)]="Icomagnie.codeIata" />
-                  </div>
-                  <div class="mb-3">
-                    <label class="form-label">Code ICAO</label>
-                    <input type="text" class="form-control" name="codeIcao" [(ngModel)]="Icomagnie.codeIcao" />
-                  </div>
-                 <div class="mb-3">
-  <label class="form-label">Logo</label>
-
-  <!-- Display old logo if available -->
-  <div *ngIf="logoUrl" class="mb-2">
-    <img [src]="logoUrl" alt="Current Logo" width="150" height="100" style="object-fit: cover; border: 1px solid #ccc; border-radius: 8px;" />
-    <p class="text-muted mb-0">Logo actuel</p>
-  </div>
-
-  <!-- File input -->
-  <input
-    type="file"
-    class="form-control"
-    (change)="onFileChange($event)"
-    [required]="Icomagnie.id === 0" />
-</div>
-
-                  <div class="mb-3">
-                    <label class="form-label">Pays</label>
-                    <input type="text" class="form-control" name="pays" [(ngModel)]="Icomagnie.pays" />
-
-                  </div>
-                      <div class="fv-row mb-7">
-                <label class="required fw-semibold fs-6 mb-2">Type</label>
-                <select
-                  class="form-select form-select-solid"
-                  name="type"
-                  [(ngModel)]="Icomagnie.type"
-                  #type="ngModel"
-                  required
-                >
-                  <option value="">-- Select type --</option>
-                   <option value="Régulière">Régulière</option>
-                  <option value="low-cost">low-cost</option>
-                   <option value="charter">charter</option>
-                  <option value="cargo">cargo</option>
-
-                </select>
-                <div *ngIf="myForm.submitted && etat.invalid" class="invalid-feedback">
-                  État is required
-                </div>
-              </div>
-                  <div class="mb-3">
-                    <label class="form-label">Adresse Opérationnelle</label>
-                    <input type="text" class="form-control" name="adresseOperationnelle" [(ngModel)]="Icomagnie.adresseOperationnelle" />
-                  </div>
-                  <div class="fv-row mb-7">
-                <label class="required fw-semibold fs-6 mb-2">Statut</label>
-                <select
-                  class="form-select form-select-solid"
-                  name="staut"
-                  [(ngModel)]="Icomagnie.statut"
-                  #etat="ngModel"
-                  required
-                >
-                  <option value="">-- Select Statut --</option>
-                   <option value="ACTIF">Active</option>
-                  <option value="INACTIF">Désactivée</option>
-                   <option value="Suspendue">Suspendue</option>
-                </select>
-                <div *ngIf="myForm.submitted && etat.invalid" class="invalid-feedback">
-                  État is required
-                </div>
-              </div>
-                  <div class="mb-3">
-                    <label class="form-label">Date de création SI</label>
-                    <input type="date" class="form-control" name="dateCreationSI" [(ngModel)]="Icomagnie.dateCreationSI" />
-                  </div>
-                  <div class="mb-3">
-                    <label class="form-label">Remarques</label>
-                    <textarea class="form-control" name="remarques" [(ngModel)]="Icomagnie.remarques"></textarea>
-                  </div>
-                </div>
-                
-                <!-- Contact Tab -->
-             <div class="tab-pane fade" id="contact" role="tabpanel" aria-labelledby="contact-tab">
-  <div *ngFor="let contact of Icomagnie.contacts; let i = index" class="border p-3 mb-3">
-    <div class="mb-2">
-      <label class="form-label">Nom du contact</label>
-      <input type="text" class="form-control" [(ngModel)]="contact.nom" name="contactNom{{i}}" required />
-    </div>
-    <div class="mb-2">
-      <label class="form-label">Fonction</label>
-      <input type="text" class="form-control" [(ngModel)]="contact.fonction" name="contactFonction{{i}}" />
-    </div>
-    <div class="mb-2">
-      <label class="form-label">Email</label>
-      <input type="email" class="form-control" [(ngModel)]="contact.email" name="contactEmail{{i}}" />
-    </div>
-    <div class="mb-2">
-      <label class="form-label">Téléphone</label>
-      <input type="text" class="form-control" [(ngModel)]="contact.telephone" name="contactTelephone{{i}}" />
-    </div>
-    <button type="button" class="btn btn-danger btn-sm mt-2" (click)="removeContact(i)" *ngIf="Icomagnie.contacts.length > 1">Remove Contact</button>
-  </div>
-  <button type="button" class="btn btn-secondary mt-2" (click)="addContact()">+ Add Contact</button>
-</div>
-
-              </div>
-            </div>
-          </div>
+        <div class="col-md">
+          <!-- <select [(ngModel)]="filters.type" (ngModelChange)="search()" class="form-select form-select-solid">
+            <option value="">Tous les types</option>
+            <option value="Régulière">Régulière</option>
+            <option value="Low-cost">Low-cost</option>
+            <option value="Charter">Charter</option>
+            <option value="Cargo">Cargo</option>
+          </select> -->
+        </div>
+        <div class="col-md">
+          <!-- <input type="text" [(ngModel)]="filters.pays" (ngModelChange)="search()" class="form-control form-control-solid" placeholder="Pays"> -->
+        </div>
+        <div class="col-md">
+          <!-- <select [(ngModel)]="filters.statut" (ngModelChange)="search()" class="form-select form-select-solid">
+            <option value="">Tous les statuts</option>
+            <option value="Active">Active</option>
+            <option value="Désactivée">Désactivée</option>
+            <option value="Suspendue">Suspendue</option>
+          </select> -->
         </div>
       </div>
-      <div class="modal-footer flex-center">
-        <!--begin::Button-->
-        <button type="reset" id="kt_modal_update_customer_cancel" class="btn btn-light me-3" (click)="modal.dismiss('cancel')">
-          Discard
+    </div>
+
+    <div class="card-toolbar">
+      <div class="d-flex justify-content-end">
+        <button type="button" class="btn btn-primary" (click)="create()">
+          <i class="fas fa-plus me-2"></i> Ajouter compagnie
         </button>
-        <!--end::Button-->
-  
-        <!--begin::Button-->
-        <button type="submit" id="kt_modal_update_customer_submit" class="btn btn-primary" [attr.data-kt-indicator]="isLoading ? 'on' : 'off'">
-          <span class="indicator-label">
-            Submit
-          </span>
-          <!-- <span class="indicator-progress">
-            Please wait... <span class="spinner-border spinner-border-sm align-middle ms-2"></span>
-          </span> -->
-        </button>
-        <!--end::Button-->
-      </div>
-    </form>
-</ng-template>
-<ng-template [ngIf]="showContactModal">
-  <div class="modal fade show d-block" tabindex="-1">
-    <div class="modal-dialog">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h5 class="modal-title">Contact Info</h5>
-          <button type="button" class="btn-close" (click)="closeModal()"></button>
-        </div>
-        <div class="modal-body" *ngIf="selectedCompany as company">
-        <div *ngIf="company.contacts && company.contacts.length > 0; else noContacts">
-            <div *ngFor="let contact of company.contacts; let i = index" class="mb-4 border-bottom pb-2">
-              <p><strong>Contact {{ i + 1 }}</strong></p>
-              <p><strong>Name:</strong> {{ contact.nom }}</p>
-              <p><strong>Function:</strong> {{ contact.fonction }}</p>
-              <p><strong>Email:</strong> {{ contact.email }}</p>
-              <p><strong>Phone:</strong> {{ contact.telephone }}</p>
-            </div>
-          </div>
-          <ng-template #noContacts>
-            <p>No contacts available for this company.</p>
-          </ng-template>
-        </div>
+
       </div>
     </div>
   </div>
-  <div class="modal-backdrop fade show"></div>
-</ng-template>
+
+  <div class="card-body pt-0">
+    <!-- Liste (CRUD) -->
+    <div *ngIf="!showForm">
+      <app-crud
+        [datatableConfig]="datatableConfig"
+        route="/apps/compagnies"
+        (deleteEvent)="delete($event)"
+        (editEvent)="edit($event)"
+        (createEvent)="create()"
+        (detailEvent)="onDetail($event)"
+        [reload]="reloadEvent"
+      ></app-crud>
+    </div>
+
+    <!-- Formulaire -->
+   
+</div>

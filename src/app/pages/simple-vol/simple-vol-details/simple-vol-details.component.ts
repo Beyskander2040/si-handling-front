@@ -100,8 +100,18 @@ loadVolDetails(id: number): void {
   this.isLoading = true;
   this.volService.getSimpleVolDetails(id).subscribe({
     next: (vol) => {
+          vol.dateVol = new Date(vol.dateVol); // ✅ convert string to Date
+console.log(typeof vol.dateVol, vol.dateVol); // doit afficher 'object', et une date valide
+
       this.vol = vol;
-      this.tryLoadLogo(vol.compagnie); 
+
+      // Ne lance tryLoadLogo que si compagnie existe
+      if (vol.compagnie) {
+        this.tryLoadLogo(vol.compagnie);
+      } else {
+        this.logoUrl = null;  // Pas de logo à charger
+      }
+
       this.isLoading = false;
     },
     error: (err) => {
@@ -110,14 +120,14 @@ loadVolDetails(id: number): void {
     }
   });
 }
+
  
 tryLoadLogo(compagnie: any): void {
-  if (!compagnie?.logo) {
+ if (!compagnie || !compagnie.logo) {
     console.warn('Aucun logo défini pour la compagnie', compagnie);
     this.logoUrl = null;
     return;
   }
-
   console.log('Tentative de chargement du logo:', compagnie.logo);
 
   this.apiService.getLogo(compagnie.logo).subscribe({
@@ -136,6 +146,7 @@ tryLoadLogo(compagnie: any): void {
     }
   });
 }
+
 
   changerStatutVol(nouveauStatut: SatutVolDTO): void {
     if (!this.vol?.id) return;

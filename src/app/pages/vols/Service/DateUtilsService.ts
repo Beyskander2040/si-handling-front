@@ -11,7 +11,7 @@ export class DateUtilsService {
   formatTime(dateString: string): string {
     if (!dateString) return '';
     try {
-      return this.datePipe.transform(dateString, 'yyyy/MM/dd  HH:mm') || '';
+      return this.datePipe.transform(dateString, ' HH:mm:ss') || '';
     } catch (e) {
       console.error('Error formatting date', e);
       return dateString;
