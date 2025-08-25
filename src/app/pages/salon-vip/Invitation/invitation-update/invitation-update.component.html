@@ -1,0 +1,35 @@
+<div class="container mt-4">
+  <div class="card shadow-lg p-4 rounded-xl">
+    <h2 class="mb-4 text-center">Modifier une Invitation</h2>
+
+    <form [formGroup]="updateForm" (ngSubmit)="onSubmit()">
+      <div class="mb-3">
+        <label class="form-label">Nom de l'invité</label>
+        <input type="text" class="form-control" formControlName="nomInvite" />
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">Email de l'invité</label>
+        <input type="email" class="form-control" formControlName="emailInvite" />
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">Catégorie</label>
+        <select class="form-select" formControlName="categorie">
+          <option value="PERSONNEL">Personnel</option>
+          <option value="INSTITUTIONNEL">Institutionnel</option>
+          <option value="PARTENAIRE">Partenaire</option>
+        </select>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">Date d'expiration</label>
+        <input type="date" class="form-control" formControlName="dateExpiration" />
+      </div>
+
+      <button type="submit" class="btn btn-primary w-100" [disabled]="updateForm.invalid">
+        Mettre à jour
+      </button>
+    </form>
+  </div>
+</div>

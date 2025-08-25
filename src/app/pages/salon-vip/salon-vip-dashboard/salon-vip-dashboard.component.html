@@ -1,0 +1,58 @@
+<div class="vip-settings-container">
+  <h1 class="main-title">Paramétrage des Salons VIP</h1>
+  <p class="subtitle">Gérez les différents critères d'accès aux salons VIP</p>
+  
+  <div class="grid-container">
+    <!-- Ligne 1 -->
+ <div class="grid-row">
+  <!-- Carte Classes de voyage -->
+<div class="settings-card pastel-blue clickable-card" 
+     [routerLink]="['/apps/SalonVIP/ClasseVoyage']">
+    <div class="card-header">
+      <mat-icon class="card-icon">airline_seat_recline_extra</mat-icon>
+      <h2>Classes de voyage</h2>
+    </div>
+    <p>Paramétrage des accès au salon par classe de voyage et par compagnie</p>
+    
+    
+</div>
+
+
+      <!-- Carte Cartes de fidélité -->
+      <div class="settings-card pastel-lavender"  
+      [routerLink]="['/apps/SalonVIP/cartefidilite']">
+        <div class="card-header">
+          <mat-icon class="card-icon">loyalty</mat-icon>
+          <h2>Cartes de fidélité</h2>
+        </div>
+        <p>Paramétrage des cartes de fidélité accordées par compagnie et par niveau</p>
+       
+      </div>
+    </div>
+
+    <!-- Ligne 2 -->
+    <div class="grid-row">
+      <!-- Carte Accès payants -->
+      <div class="settings-card pastel-peach"
+        [routerLink]="['/apps/SalonVIP/invitations']">
+        <div class="card-header">
+          <mat-icon class="card-icon">payments</mat-icon>
+          <h2>Invitations</h2>
+        </div>
+        <p>Paramétrage des inviatations</p>
+   
+      </div>
+
+      <!-- Carte Accès spéciaux -->
+      <div class="settings-card pastel-mint"
+              [routerLink]="['/apps/SalonVIP/conventions']">
+
+        <div class="card-header">
+          <mat-icon class="card-icon">star</mat-icon>
+          <h2>Conventions</h2>
+        </div>
+        <p>Configuration des accès VIP spéciaux </p>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,102 @@
+<div class="container mt-4">
+  <div class="card shadow-lg p-4 rounded-xl">
+    <h2 class="mb-4 text-center">Ajouter Une Convention</h2>
+  <form [formGroup]="conventionForm" (ngSubmit)="onSubmit()">
+    <!-- Reference -->
+    <div class="form-group mb-3">
+      <label for="reference">Référence</label>
+      <input id="reference" type="text" class="form-control" formControlName="reference" placeholder="Ex: CONV-2025-001">
+      <div *ngIf="submitted && f.reference.errors" class="text-danger">
+        La référence est obligatoire
+      </div>
+    </div>
+
+    <!-- Organisation -->
+    <div class="form-group mb-3">
+      <label for="organisation">Organisation / Compagnie</label>
+      <input id="organisation" type="text" class="form-control" formControlName="organisation" placeholder="Ex: Collinson Group">
+      <div *ngIf="submitted && f.organisation.errors" class="text-danger">
+        L'organisation est obligatoire
+      </div>
+    </div>
+
+    <!-- Date début -->
+    <div class="form-group mb-3">
+      <label for="dateDebut">Date de début</label>
+      <input id="dateDebut" type="date" class="form-control" formControlName="dateDebut">
+      <div *ngIf="submitted && f.dateDebut.errors" class="text-danger">
+        La date de début est obligatoire
+      </div>
+    </div>
+
+    <!-- Date fin -->
+    <div class="form-group mb-3">
+      <label for="dateFin">Date de fin</label>
+      <input id="dateFin" type="date" class="form-control" formControlName="dateFin">
+      <div *ngIf="submitted && f.dateFin.errors" class="text-danger">
+        La date de fin est obligatoire
+      </div>
+    </div>
+
+    <!-- Active -->
+    <div class="form-check mb-3">
+      <input id="active" type="checkbox" class="form-check-input" formControlName="active">
+      <label for="active" class="form-check-label">Active</label>
+    </div>
+
+    <hr>
+
+    <h4>Conditions d’accès</h4>
+    <div formArrayName="conditionsAcces">
+      <div *ngFor="let condition of conditionsAcces.controls; let i=index" [formGroupName]="i" class="border p-3 mb-2 rounded">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <strong>Condition {{ i + 1 }}</strong>
+          <button type="button" class="btn btn-danger btn-sm" (click)="removeCondition(i)" *ngIf="conditionsAcces.length > 1">
+            Supprimer
+          </button>
+        </div>
+
+        <!-- Type de carte -->
+        <div class="form-group mb-2">
+          <label>Type de carte</label>
+          <input type="text" class="form-control" formControlName="typeCarte" placeholder="Ex: Priority Pass">
+          <div *ngIf="submitted && condition.get('typeCarte')?.errors" class="text-danger">
+            Le type de carte est obligatoire
+          </div>
+        </div>
+
+        <!-- Classe de voyage -->
+        <div class="form-group mb-2">
+          <label>Classe de voyage</label>
+          <input type="text" class="form-control" formControlName="classeVoyage" placeholder="Ex: Business">
+          <div *ngIf="submitted && condition.get('classeVoyage')?.errors" class="text-danger">
+            La classe de voyage est obligatoire
+          </div>
+        </div>
+
+        <!-- Max invitations par jour -->
+        <div class="form-group mb-2">
+          <label>Nombre max invitations par jour</label>
+          <input type="number" class="form-control" formControlName="maxInvitationsParJour" min="1">
+          <div *ngIf="submitted && condition.get('maxInvitationsParJour')?.errors" class="text-danger">
+            Doit être supérieur à 0
+          </div>
+        </div>
+      </div>
+
+      <button type="button" class="btn btn-primary mb-3" (click)="addCondition()">Ajouter une condition</button>
+    </div>
+
+    <!-- Submit -->
+    <div class="mt-3">
+      <button type="submit" class="btn btn-success" [disabled]="loading">
+        {{ loading ? 'Création en cours...' : 'Créer la convention' }}
+      </button>
+    </div>
+
+    <!-- Error message -->
+    <div *ngIf="errorMessage" class="alert alert-danger mt-3">
+      {{ errorMessage }}
+    </div>
+  </form>
+</div>

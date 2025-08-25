@@ -113,7 +113,7 @@ export interface DataTablesResponse {
   providedIn: 'root'
 })
 export class VoltestService {
-    private baseUrl = 'http://localhost:8080/api/vols';
+    private baseUrl = 'http://localhost:8222/api/vols';
     private authLocalStorageToken = `${environment.appVersion}-${environment.USERDATA_KEY}`;
 
 

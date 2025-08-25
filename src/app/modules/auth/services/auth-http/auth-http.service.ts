@@ -4,8 +4,7 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { UserModel } from '../../models/user.model';
 import { environment } from '../../../../../environments/environment';
 import { AuthModel } from '../../models/auth.model';
-import jwt_decode from 'jwt-decode';
-import { AuthService } from '../auth.service';
+
 import { Router } from '@angular/router';
 
 const API_USERS_URL = `${environment.apiUrl}`;  

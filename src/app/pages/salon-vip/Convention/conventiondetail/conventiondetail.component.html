@@ -1,0 +1,288 @@
+<div class="container mt-4" *ngIf="!loading; else loadingTpl">
+  <div class="card shadow-lg rounded-4 overflow-hidden border-0 convention-card">
+    <div class="card-header convention-header py-4">
+      <div class="d-flex justify-content-between align-items-center">
+        <div class="d-flex align-items-center">
+          <div class="icon-container bg-white p-3 rounded-3 me-3">
+            <i class="fas fa-file-contract text-primary fa-lg"></i>
+          </div>
+          <h4 class="mb-0 text-white">Détails de la convention</h4>
+        </div>
+        <!-- <button class="btn btn-light btn-sm rounded-pill" (click)="backToList()">
+          <i class="fas fa-arrow-left me-1"></i>Retour
+        </button> -->
+      </div>
+    </div>
+    
+    <div class="card-body p-4" *ngIf="convention; else errorTpl">
+      <!-- En-tête avec informations principales -->
+      <div class="row mb-4 align-items-end">
+        <div class="col-md-8">
+          <h3 class="text-primary fw-bold mb-2">{{ convention.organisation }}</h3>
+          <div class="d-flex align-items-center">
+            <span class="text-muted me-3">Référence: {{ convention.reference }}</span>
+            <span class="badge rounded-pill px-3 py-2 status-badge" 
+                  [ngClass]="convention.active ? 'bg-success' : 'bg-secondary'">
+              <i class="fas fa-circle me-1" style="font-size: 8px;"></i>
+              {{ convention.active ? 'Active' : 'Inactive' }}
+            </span>
+          </div>
+        </div>
+        <div class="col-md-4 text-md-end mt-2 mt-md-0">
+          <div class="d-flex flex-column flex-md-row justify-content-md-end align-items-md-center">
+            <!-- <button class="btn btn-outline-primary btn-sm me-md-2 mb-2 mb-md-0 rounded-pill">
+              <i class="fas fa-print me-1"></i>Imprimer
+            </button> -->
+            <!-- <button class="btn btn-outline-secondary btn-sm rounded-pill">
+              <i class="fas fa-share-alt me-1"></i>Partager
+            </button> -->
+          </div>
+        </div>
+      </div>
+      
+      <!-- Informations sur les dates -->
+      <div class="row mb-4">
+        <div class="col-md-6 mb-3 mb-md-0">
+          <div class="card h-100 border-0 date-card date-start">
+            <div class="card-body p-4 text-center">
+              <div class="icon-wrapper bg-primary mb-3">
+                <i class="fas fa-play text-white"></i>
+              </div>
+              <h6 class="card-title text-muted mb-2">Date de début</h6>
+              <p class="card-text fs-4 fw-bold text-primary mb-1">{{ convention.dateDebut | date: 'dd/MM/yyyy' }}</p>
+              <small class="text-muted">{{ convention.dateDebut | date: 'EEEE' | titlecase }}</small>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="card h-100 border-0 date-card date-end">
+            <div class="card-body p-4 text-center">
+              <div class="icon-wrapper bg-primary mb-3">
+                <i class="fas fa-flag text-white"></i>
+              </div>
+              <h6 class="card-title text-muted mb-2">Date de fin</h6>
+              <p class="card-text fs-4 fw-bold text-primary mb-1">{{ convention.dateFin | date: 'dd/MM/yyyy' }}</p>
+              <small class="text-muted">{{ convention.dateFin | date: 'EEEE' | titlecase }}</small>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Section Conditions d'accès -->
+      <div class="mt-5">
+        <h5 class="section-title position-relative mb-4">
+          <i class="fas fa-key me-2"></i>Conditions d'accès
+        </h5>
+        
+        <div *ngIf="convention.conditionsAcces?.length; else noConditions">
+          <div class="table-responsive">
+            <table class="table table-hover align-middle conditions-table">
+              <thead class="table-light">
+                <tr>
+                  <th scope="col" class="py-3 ps-4 rounded-start">
+                    <i class="fas fa-id-card me-2 text-primary"></i>Type de carte
+                  </th>
+                  <th scope="col" class="py-3">
+                    <i class="fas fa-train me-2 text-primary"></i>Classe de voyage
+                  </th>
+                  <th scope="col" class="py-3 text-center rounded-end">
+                    <i class="fas fa-ticket-alt me-2 text-primary"></i>Max invitations/jour
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let cond of convention.conditionsAcces" class="border-top condition-row">
+                  <td class="fw-medium ps-4">{{ cond.typeCarte || 'Non spécifié' }}</td>
+                  <td>
+                    <span class="badge classe-badge">{{ cond.classeVoyage || 'Non spécifié' }}</span>
+                  </td>
+                  <td class="text-center">
+                    <span class="invitation-count">{{ cond.maxInvitationsParJour || '0' }}</span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        
+        <ng-template #noConditions>
+          <div class="empty-state text-center py-5">
+            <div class="empty-icon mb-3">
+              <i class="fas fa-key fs-1 text-muted"></i>
+            </div>
+            <h5 class="text-muted">Aucune condition d'accès</h5>
+            <p class="text-muted mb-0">Aucune condition d'accès n'a été définie pour cette convention.</p>
+          </div>
+        </ng-template>
+      </div>
+      
+      <!-- Actions -->
+      <div class="d-flex justify-content-between mt-5 pt-3 border-top">
+        <button class="btn btn-outline-secondary rounded-pill" (click)="backToList()">
+          <i class="fas fa-arrow-left me-2"></i>Retour à la liste
+        </button>
+        <div>
+          <button class="btn btn-outline-primary me-2 rounded-pill">
+            <i class="fas fa-edit me-2"></i>Modifier
+          </button>
+          <!-- <button class="btn btn-primary rounded-pill">
+            <i class="fas fa-check me-2"></i>Approuver
+          </button> -->
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<ng-template #loadingTpl>
+  <div class="d-flex justify-content-center align-items-center min-vh-50">
+    <div class="text-center">
+      <div class="spinner-container mb-4">
+        <div class="spinner-border text-primary" style="width: 3rem; height: 3rem;" role="status">
+          <span class="visually-hidden">Chargement...</span>
+        </div>
+      </div>
+      <h5 class="text-primary">Chargement des détails</h5>
+      <p class="text-muted">Veuillez patienter pendant que nous récupérons les informations de la convention.</p>
+    </div>
+  </div>
+</ng-template>
+
+<ng-template #errorTpl>
+  <div class="error-container text-center py-5">
+    <div class="error-icon mb-4">
+      <i class="fas fa-exclamation-triangle text-danger fa-3x"></i>
+    </div>
+    <h4 class="text-danger mb-3">Oups ! Une erreur est survenue</h4>
+    <p class="text-muted mb-4">{{ errorMessage }}</p>
+    <!-- <button class="btn btn-primary rounded-pill me-2" (click)="reload()">
+      <i class="fas fa-redo me-2"></i>Réessayer
+    </button> -->
+    <button class="btn btn-outline-secondary rounded-pill" (click)="backToList()">
+      <i class="fas fa-arrow-left me-2"></i>Retour à la liste
+    </button>
+  </div>
+</ng-template>
+
+<style>
+  .convention-card {
+    transition: all 0.3s ease;
+  }
+  
+  .convention-header {
+    background: linear-gradient(135deg, #4e73df 0%, #224abe 100%);
+    border-bottom: none;
+  }
+  
+  .icon-container {
+    box-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.15);
+  }
+  
+  .status-badge {
+    font-size: 0.8rem;
+    letter-spacing: 0.5px;
+  }
+  
+  .date-card {
+    background: linear-gradient(to bottom, #f8f9fc 0%, #f0f4f9 100%);
+    border-radius: 1rem !important;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+  
+  .date-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 0.5rem 1.5rem rgba(0, 0, 0, 0.08);
+  }
+  
+  .icon-wrapper {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto;
+  }
+  
+  .section-title {
+    padding-bottom: 0.5rem;
+    font-weight: 600;
+  }
+  
+  .section-title:after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 50px;
+    height: 3px;
+    background: linear-gradient(135deg, #4e73df 0%, #224abe 100%);
+    border-radius: 3px;
+  }
+  
+  .conditions-table {
+    border-radius: 0.75rem;
+    overflow: hidden;
+    box-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.1);
+  }
+  
+  .conditions-table thead th {
+    border: none;
+    font-weight: 600;
+    text-transform: uppercase;
+    font-size: 0.85rem;
+    letter-spacing: 0.5px;
+  }
+  
+  .condition-row {
+    transition: background-color 0.2s ease;
+  }
+  
+  .condition-row:hover {
+    background-color: #f8f9fc;
+  }
+  
+  .classe-badge {
+    background-color: #e8f0fe;
+    color: #1a56db;
+    padding: 0.35rem 0.65rem;
+    border-radius: 0.35rem;
+    font-weight: 500;
+  }
+  
+  .invitation-count {
+    background: linear-gradient(135deg, #4e73df 0%, #224abe 100%);
+    color: white;
+    padding: 0.35rem 0.85rem;
+    border-radius: 1rem;
+    font-weight: 600;
+  }
+  
+  .empty-state {
+    background-color: #f8f9fc;
+    border-radius: 1rem;
+  }
+  
+  .empty-icon {
+    opacity: 0.5;
+  }
+  
+  .error-container {
+    background-color: #f8f9fc;
+    border-radius: 1rem;
+  }
+  
+  .spinner-container {
+    position: relative;
+  }
+  
+  @media (max-width: 768px) {
+    .card-body {
+      padding: 1.5rem;
+    }
+    
+    .date-card .card-body {
+      padding: 1.5rem;
+    }
+  }
+</style>

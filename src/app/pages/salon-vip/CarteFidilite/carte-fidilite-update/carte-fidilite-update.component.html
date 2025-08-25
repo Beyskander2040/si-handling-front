@@ -1,0 +1,36 @@
+<div class="card">
+  <div class="card-header">
+    <h3 class="card-title">Mettre a jour carte fidilite</h3>
+  </div>
+  <div class="card-body">
+  <form (ngSubmit)="onSubmit()" *ngIf="!isLoading">
+    <div class="mb-3">
+      <label>Nom</label>
+      <input type="text" class="form-control" [(ngModel)]="carte.nom" name="nom" required />
+    </div>
+
+    <div class="mb-3">
+      <label>Durée max (minutes)</label>
+      <input type="number" class="form-control" [(ngModel)]="carte.dureeMaxMinutes" name="dureeMaxMinutes" />
+    </div>
+
+    <div class="mb-3">
+      <label>Max invités</label>
+      <input type="number" class="form-control" [(ngModel)]="carte.maxInvites" name="maxInvites" />
+    </div>
+
+    <div class="mb-3">
+      <label>Accès autorisé</label>
+      <input type="checkbox" [(ngModel)]="carte.accesAutorise" name="accesAutorise" />
+    </div>
+
+    <button class="btn btn-primary" type="submit">Mettre à jour</button>
+    <button class="btn btn-secondary" type="button" (click)="router.navigate(['/apps/SalonVIP/cartefidilite', carte.compagnieId])">
+      Annuler
+    </button>
+  </form>
+
+  <div *ngIf="isLoading">Chargement...</div>
+  <div *ngIf="errorMessage" class="alert alert-danger">{{ errorMessage }}</div>
+</div>
+  </div>

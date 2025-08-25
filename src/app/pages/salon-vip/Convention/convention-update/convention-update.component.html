@@ -1,0 +1,90 @@
+<div class="container mt-4">
+  <div class="card shadow-lg p-4 rounded-xl">
+    <h2 class="mb-4 text-center">Mettre à jour la convention</h2>
+    <div class="card-body">
+      <form [formGroup]="conventionForm" (ngSubmit)="onSubmit()">
+
+        <!-- Référence -->
+        <div class="mb-3">
+          <label for="reference" class="form-label">Référence</label>
+          <input type="text" id="reference" class="form-control" formControlName="reference" />
+          <div *ngIf="submitted && f.reference.errors" class="text-danger">
+            La référence est obligatoire.
+          </div>
+        </div>
+
+        <!-- Organisation -->
+        <div class="mb-3">
+          <label for="organisation" class="form-label">Organisation / Compagnie</label>
+          <input type="text" id="organisation" class="form-control" formControlName="organisation" />
+          <div *ngIf="submitted && f.organisation.errors" class="text-danger">
+            L'organisation est obligatoire.
+          </div>
+        </div>
+
+        <!-- Dates -->
+        <div class="row mb-3">
+          <div class="col">
+            <label for="dateDebut" class="form-label">Date de début</label>
+            <input type="date" id="dateDebut" class="form-control" formControlName="dateDebut" />
+            <div *ngIf="submitted && f.dateDebut.errors" class="text-danger">
+              La date de début est obligatoire.
+            </div>
+          </div>
+          <div class="col">
+            <label for="dateFin" class="form-label">Date de fin</label>
+            <input type="date" id="dateFin" class="form-control" formControlName="dateFin" />
+            <div *ngIf="submitted && f.dateFin.errors" class="text-danger">
+              La date de fin est obligatoire.
+            </div>
+          </div>
+        </div>
+
+        <!-- Active -->
+        <div class="form-check mb-3">
+          <input type="checkbox" class="form-check-input" id="active" formControlName="active" />
+          <label for="active" class="form-check-label">Active</label>
+        </div>
+
+        <!-- Conditions d'accès -->
+        <div formArrayName="conditionsAcces" class="mb-3">
+          <h5>Conditions d'accès</h5>
+          <div *ngFor="let condition of conditionsAcces.controls; let i = index" [formGroupName]="i" class="border rounded p-3 mb-2">
+            
+            <div class="row">
+              <div class="col">
+                <label class="form-label">Type de carte</label>
+                <input type="text" class="form-control" formControlName="typeCarte" />
+              </div>
+              <div class="col">
+                <label class="form-label">Classe de voyage</label>
+                <input type="text" class="form-control" formControlName="classeVoyage" />
+              </div>
+              <div class="col">
+                <label class="form-label">Max invitations/jour</label>
+                <input type="number" class="form-control" formControlName="maxInvitationsParJour" />
+              </div>
+              <div class="col d-flex align-items-end">
+                <button type="button" class="btn btn-danger" (click)="removeCondition(i)">Supprimer</button>
+              </div>
+            </div>
+
+          </div>
+          <button type="button" class="btn btn-secondary mt-2" (click)="addCondition()">Ajouter une condition</button>
+        </div>
+
+        <!-- Message d'erreur général -->
+        <div *ngIf="errorMessage" class="alert alert-danger">
+          {{ errorMessage }}
+        </div>
+
+        <!-- Bouton soumettre -->
+        <button type="submit" class="btn btn-primary">
+          {{ loading ? 'Mise à jour en cours...' : 'Mettre à jour la convention' }}
+        </button>
+        <button type="button" class="btn btn-secondary ms-2" (click)="router.navigate(['/apps/SalonVIP/conventions'])">Annuler</button>
+
+      </form>
+    </div>
+  </div>
+</div>

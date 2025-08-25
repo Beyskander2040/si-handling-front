@@ -1,0 +1,53 @@
+/* Style du tableau */
+table.dataTable {
+  border-collapse: collapse;
+  width: 100%;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.1);
+  background: #fff;
+}
+
+/* En-tête */
+table.dataTable thead th {
+  background: #4A90E2;
+  color: white;
+  font-weight: 600;
+  padding: 12px;
+  text-align: center;
+}
+
+/* Lignes */
+table.dataTable tbody tr {
+  transition: background 0.2s ease-in-out;
+}
+
+table.dataTable tbody tr:nth-child(even) {
+  background: #f9f9f9;
+}
+
+table.dataTable tbody tr:hover {
+  background: #e6f2ff;
+  cursor: pointer;
+}
+
+/* Cellules */
+table.dataTable td {
+  padding: 10px;
+  text-align: center;
+  font-size: 14px;
+}
+
+/* Pagination */
+.dataTables_wrapper .dataTables_paginate .paginate_button {
+  border-radius: 6px;
+  margin: 0 2px;
+  padding: 6px 12px;
+  background: #f0f0f0;
+  color: #333 !important;
+}
+
+.dataTables_wrapper .dataTables_paginate .paginate_button.current {
+  background: #4A90E2 !important;
+  color: white !important;
+}

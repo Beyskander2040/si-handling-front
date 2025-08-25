@@ -1,0 +1,44 @@
+<div class="container mt-4">
+  <div class="card shadow-lg p-4 rounded-xl">
+    <h2 class="mb-4 text-center">Ajouter Invitation</h2>
+  <form [formGroup]="invitationForm" (ngSubmit)="onSubmit()">
+    <div class="mb-3">
+      <label for="nomInvite" class="form-label">Nom de l'invité</label>
+      <input id="nomInvite" type="text" formControlName="nomInvite" class="form-control">
+      <div *ngIf="invitationForm.get('nomInvite')?.invalid && invitationForm.get('nomInvite')?.touched" class="text-danger">
+        Nom requis
+      </div>
+    </div>
+
+    <div class="mb-3">
+      <label for="emailInvite" class="form-label">Email</label>
+      <input id="emailInvite" type="email" formControlName="emailInvite" class="form-control">
+      <div *ngIf="invitationForm.get('emailInvite')?.invalid && invitationForm.get('emailInvite')?.touched" class="text-danger">
+        Email valide requis
+      </div>
+    </div>
+
+    <div class="mb-3">
+      <label for="categorie" class="form-label">Catégorie</label>
+      <select id="categorie" formControlName="categorie" class="form-select">
+        <option value="">-- Choisir --</option>
+        <option *ngFor="let cat of categories" [value]="cat">{{ cat }}</option>
+      </select>
+      <div *ngIf="invitationForm.get('categorie')?.invalid && invitationForm.get('categorie')?.touched" class="text-danger">
+        Catégorie requise
+      </div>
+    </div>
+
+    <div class="mb-3">
+      <label for="dateExpiration" class="form-label">Date d'expiration</label>
+      <input id="dateExpiration" type="date" formControlName="dateExpiration" class="form-control">
+      <div *ngIf="invitationForm.get('dateExpiration')?.invalid && invitationForm.get('dateExpiration')?.touched" class="text-danger">
+        Date requise
+      </div>
+    </div>
+
+    <div *ngIf="errorMessage" class="text-danger mb-3">{{ errorMessage }}</div>
+
+    <button type="submit" class="btn btn-primary" [disabled]="invitationForm.invalid">Créer</button>
+  </form>
+</div>

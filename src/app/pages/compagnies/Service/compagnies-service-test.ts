@@ -42,7 +42,7 @@ export interface ModificationHistorique {
     providedIn: 'root'
 })
 export class CompagniesServiceTest {
-     private baseUrl = 'http://localhost:8080/api/compagnies';
+     private baseUrl = 'http://localhost:8222/api/compagnies';
      private authLocalStorageToken = `${environment.appVersion}-${environment.USERDATA_KEY}`;
 
     constructor(private http: HttpClient) { }

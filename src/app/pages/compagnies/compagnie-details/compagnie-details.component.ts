@@ -17,7 +17,7 @@ export class CompagnieDetailsComponent implements OnInit, AfterViewInit {
   isLoading = false;
   @ViewChild('noticeSwal')
   noticeSwal!: SwalComponent;
-  selectedCompany: CompagnieAerienneDTO | null = null;
+selectedCompany: CompagnieAerienneDTO | null = null;
 editMode = false;
 logoUrl: string | null = null;       // to show the image in <img>
 logoFile: File | null = null;        // to send if a new file is selected
@@ -36,7 +36,7 @@ existingLogoData: string | null = null;
   reloadEvent: EventEmitter<boolean> = new EventEmitter();
 
  constructor(
-      private profileservice: CompagniesServiceTest,
+  private profileservice: CompagniesServiceTest,
   private route: ActivatedRoute,
   private router: Router,
   private changeDetectorRef: ChangeDetectorRef ,private apiService: CompagniesServiceTest,

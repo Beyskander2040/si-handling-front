@@ -1,0 +1,36 @@
+<div class="card">
+  <div class="card-header">
+    <h3 class="card-title">Ajouter une classe de voyage</h3>
+  </div>
+
+  <div class="card-body">
+    <form [formGroup]="classeVoyageForm" (ngSubmit)="onSubmit()">
+
+      <div class="mb-3">
+        <label>Nom</label>
+        <input type="text" formControlName="nom" class="form-control" />
+      </div>
+
+      <!-- Champ compagnie caché, pas affiché -->
+      <input type="hidden" formControlName="compagnieId" />
+
+      <div class="form-check mb-3">
+        <input type="checkbox" formControlName="accesAutorise" class="form-check-input" />
+        <label class="form-check-label">Accès autorisé</label>
+      </div>
+
+      <div class="mb-3">
+        <label>Durée max (minutes)</label>
+        <input type="number" formControlName="dureeMaxMinutes" class="form-control" />
+      </div>
+
+      <div class="mb-3">
+        <label>Nombre max invités</label>
+        <input type="number" formControlName="maxInvites" class="form-control" />
+      </div>
+
+      <button class="btn btn-primary" type="submit" [disabled]="classeVoyageForm.invalid">
+        Créer
+      </button>
+    </form>
+  </div>

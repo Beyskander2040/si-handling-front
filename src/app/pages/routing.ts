@@ -70,6 +70,10 @@ const Routing: Routes = [
      path: 'apps/volsimple',
      loadChildren: () => import('./simple-vol/simple-vol.module').then((m) => m.SimpleVolModule),
    },
+     {
+     path: 'apps/SalonVIP',
+     loadChildren: () => import('./salon-vip/salon-vip.module').then((m) => m.SalonVipModule),
+   },
   {
     path: '',
     redirectTo: '/dashboard',
