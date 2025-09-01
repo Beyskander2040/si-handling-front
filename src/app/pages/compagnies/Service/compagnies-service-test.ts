@@ -42,9 +42,10 @@ export interface ModificationHistorique {
     providedIn: 'root'
 })
 export class CompagniesServiceTest {
-     private baseUrl = 'http://localhost:8222/api/compagnies';
+    //  private baseUrl = 'http://localhost:8222/api/compagnies';
      private authLocalStorageToken = `${environment.appVersion}-${environment.USERDATA_KEY}`;
-
+     private baseUrl = `${environment.apiUrl}/compagnies`;  
+     
     constructor(private http: HttpClient) { }
 
 getAllCompagnies(): Observable<CompagnieAerienneDTO[]> {

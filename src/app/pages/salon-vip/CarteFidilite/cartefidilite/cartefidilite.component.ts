@@ -12,13 +12,6 @@ import { CompagnieWithClassesDto } from '../../ClasseDeVoyage/Service/ClasseVoya
   standalone:false
 })
 export class CartefidiliteComponent implements   OnInit, AfterViewInit {
-
-
-
-
-
-
-
  // Appelée quand on clique sur "Détails"
 onDetail(id: number): void {
   this.router.navigate(['/apps/SalonVIP/cartefidilite', id]);
@@ -30,7 +23,8 @@ onDetail(id: number): void {
     compagnieId: 0,
     accesAutorise: false,
     dureeMaxMinutes: undefined,
-    maxInvites: undefined
+    maxInvites: undefined,
+    tarif:undefined
   };
 
   constructor(private apiService: CarteFidiliteService, 

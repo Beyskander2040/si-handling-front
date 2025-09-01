@@ -28,8 +28,9 @@ export interface ConventionDto {
   providedIn: 'root'
 })
 export class ConventionService {
-  private baseUrl = 'http://localhost:8222/api/conventions'; // adapte selon ton backend
   private authLocalStorageToken = `${environment.appVersion}-${environment.USERDATA_KEY}`;
+                  private baseUrl = `${environment.apiUrl}/conventions`;  
+
 
   constructor(private http: HttpClient) {}
 

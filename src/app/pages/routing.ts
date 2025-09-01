@@ -74,6 +74,14 @@ const Routing: Routes = [
      path: 'apps/SalonVIP',
      loadChildren: () => import('./salon-vip/salon-vip.module').then((m) => m.SalonVipModule),
    },
+      {
+     path: 'apps/accesSalonVIP',
+     loadChildren: () => import('./acces-salonvip/acces-salonvip.module').then((m) => m.AccesSalonvipModule),
+   },
+       {
+     path: 'apps/etatjournalier',
+     loadChildren: () => import('./journaldes-accès/journaldes-accès.module').then((m) => m.JournaldesAccèsModule),
+   },
   {
     path: '',
     redirectTo: '/dashboard',

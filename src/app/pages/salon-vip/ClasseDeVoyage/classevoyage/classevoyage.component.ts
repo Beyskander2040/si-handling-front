@@ -32,7 +32,8 @@ onDetail(id: number): void {
     compagnieId: 0,
     accesAutorise: false,
     dureeMaxMinutes: undefined,
-    maxInvites: undefined
+    maxInvites: undefined,
+    tarif:undefined,
   };
 
   constructor(private apiService: ClasseVoyageService, 

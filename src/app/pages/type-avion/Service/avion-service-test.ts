@@ -33,8 +33,10 @@ export interface DataTablesResponse {
 })
 
 export class AvionServiceTest {
-   private baseUrl = 'http://localhost:8222/api/typeAvion';
+  //  private baseUrl = 'http://localhost:8222/api/typeAvion';
      private authLocalStorageToken = `${environment.appVersion}-${environment.USERDATA_KEY}`;
+          private baseUrl = `${environment.apiUrl}/typeAvion`;  
+
 
     constructor(private http: HttpClient) { }
 

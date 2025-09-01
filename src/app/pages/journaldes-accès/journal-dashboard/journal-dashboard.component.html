@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Journalisation Accès Salon VIP</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+ 
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Journalisation Accès Salon VIP</h1>
+            <div class="subtitle">Sélectionnez le type de journalisation à consulter</div>
+        </header>
+        
+        <div class="journal-section">
+            <!-- Colonne Compagnies Aériennes -->
+            <div class="journal-column">
+                <h2 class="column-title">Journalisation par Compagnie Aérienne</h2>
+                
+                <div class="journal-card" 
+                 [routerLink]="['/apps/etatjournalier/journalCompagnie']">
+                    <div class="journal-icon">
+                        <i class="fas fa-plane airline-icon"></i>
+                    </div>
+                    <h3>Compagnies Aériennes</h3>
+                    <p>Consulter les journaux d'accès par compagnie aérienne</p>
+                </div>
+                
+                <div class="journal-card" onclick="location.href='#';">
+                    <div class="journal-icon">
+                        <i class="fas fa-chart-line airline-icon"></i>
+                    </div>
+                    <h3>Statistiques Compagnies</h3>
+                    <p>Analytiques et statistiques d'accès par compagnie</p>
+                </div>
+            </div>
+            
+            <!-- Colonne Organisations -->
+            <div class="journal-column">
+                <h2 class="column-title">Journalisation par Organisation</h2>
+                
+                <div class="journal-card" onclick="location.href='#';">
+                    <div class="journal-icon">
+                        <i class="fas fa-building organization-icon"></i>
+                    </div>
+                    <h3>Organisations</h3>
+                    <p>Consulter les journaux d'accès par organisation</p>
+                </div>
+                
+                <div class="journal-card" onclick="location.href='#';">
+                    <div class="journal-icon">
+                        <i class="fas fa-chart-pie organization-icon"></i>
+                    </div>
+                    <h3>Statistiques Organisations</h3>
+                    <p>Analytiques et statistiques d'accès par organisation</p>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>Système de Journalisation d'Accès Salon VIP</p>
+        </footer>
+    </div>
+</body>
+</html>

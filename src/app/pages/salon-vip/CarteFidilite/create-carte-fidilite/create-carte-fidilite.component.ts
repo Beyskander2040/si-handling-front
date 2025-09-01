@@ -43,7 +43,10 @@ ngOnInit(): void {
     compagnieId: [this.compagnieId, Validators.required],  // fixé ici
     accesAutorise: [false],
     dureeMaxMinutes: [0],
-    maxInvites: [0]
+    maxInvites: [0],
+    tarif: [0],
+
+
   });
 }
 

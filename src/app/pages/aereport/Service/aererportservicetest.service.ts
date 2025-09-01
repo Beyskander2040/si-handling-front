@@ -27,8 +27,10 @@ export interface DataTablesResponse {
   providedIn: 'root'
 })
 export class AererportservicetestService {
-     private baseUrl = 'http://localhost:8222/api/aereport';
+    //  private baseUrl = 'http://localhost:8222/api/aereport';
        private authLocalStorageToken = `${environment.appVersion}-${environment.USERDATA_KEY}`;
+       private baseUrl = `${environment.apiUrl}/aereport`;  
+
 
   constructor(private http: HttpClient) { }
     private getAuthHeaders(): HttpHeaders {

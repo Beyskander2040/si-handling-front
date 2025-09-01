@@ -1,0 +1,24 @@
+<div class="card">
+  <!-- <div class="card-header">
+    <h3 class="card-title">Ajouter une classe de voyage</h3>
+  </div> -->
+
+  <div class="card-body">
+        
+      
+<!-- Bouton -->
+<!-- <button type="button" class="btn btn-primary" (click)="goToCreateForm()">
+  <i class="fas fa-plus me-2"></i> Ajouter classe de voyage par compagnie
+</button> -->
+
+<!-- Modal -->
+
+
+  <!-- Liste (CRUD) -->
+    <app-crud
+      [datatableConfig]="datatableConfig"
+      route="/apps/compagnies"
+      (detailEvent)="onDetail($event)"
+      [reload]="reloadEvent"
+    ></app-crud>
+  </div>

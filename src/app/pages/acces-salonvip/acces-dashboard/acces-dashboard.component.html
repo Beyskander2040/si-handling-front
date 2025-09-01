@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestion Accès Salon VIP</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Gestion d'Accès Salon VIP</h1>
+            <div class="subtitle">Sélectionnez le mode d'accès pour le passager</div>
+        </header>
+        
+        <div class="access-grid">
+            <!-- Carte de Fidélité -->
+            <div class="access-card"
+             [routerLink]="['/apps/accesSalonVIP/ValiderCarteFidilite']">
+
+                <div class="access-icon">
+                    <i class="fas fa-address-card"></i>
+                </div>
+                <h3>Carte de Fidélité</h3>
+                <p>Accès via programme de fidélité</p>
+            </div>
+            
+            <!-- Classe de Voyage -->
+            <div class="access-card"
+                        [routerLink]="['/apps/accesSalonVIP/ValiderClassedeVoyage']">
+
+                <div class="access-icon">
+                    <i class="fas fa-business-time"></i>
+                </div>
+                <h3>Classe de Voyage</h3>
+                <p>Accès selon classe achetée</p>
+            </div>
+            
+            <!-- Invitation -->
+            <div class="access-card"
+            [routerLink]="['/apps/accesSalonVIP/ValiderInvitation']">
+
+                <div class="access-icon">
+                    <i class="fas fa-envelope-open-text"></i>
+                </div>
+                <h3>Invitation</h3>
+                <p>Accès sur invitation spéciale</p>
+            </div>
+            
+            <!-- Convention -->
+            <div class="access-card">
+                <div class="access-icon">
+                    <i class="fas fa-handshake"></i>
+                </div>
+                <h3>Convention</h3>
+                <p>Accès via convention d'entreprise</p>
+            </div>
+            
+            <!-- Paiement -->
+            <div class="access-card">
+                <div class="access-icon">
+                    <i class="fas fa-credit-card"></i>
+                </div>
+                <h3>Paiement</h3>
+                <p>Accès par paiement direct</p>
+            </div>
+            
+            <!-- Carte vide pour compléter la grille -->
+            <div class="access-card empty-card">
+                <!-- Carte vide pour l'équilibre visuel -->
+            </div>
+        </div>
+        
+        <footer>
+            <p>Systeme de Gestion d'Accès Salon VIP </p>
+        </footer>
+    </div>
+</body>
+</html>

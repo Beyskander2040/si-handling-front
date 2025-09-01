@@ -53,6 +53,8 @@
                 <th class="py-3 text-uppercase font-weight-600 text-muted">Statut</th>
                 <th class="py-3 text-uppercase font-weight-600 text-muted">Durée max</th>
                 <th class="py-3 text-uppercase font-weight-600 text-muted">Invités</th>
+                <th class="py-3 text-uppercase font-weight-600 text-muted">tarif</th>
+
                 <th class="py-3 text-uppercase font-weight-600 text-muted text-center">Actions</th>
 
               </tr>
@@ -88,7 +90,13 @@
                     {{ classe.maxInvites ?? 0 }} invités
                   </span>
                 </td>
-                   <td class="py-3 text-center">
+                      <td class="py-3">
+                  <span class="badge bg-info-10 text-info rounded-pill px-3 py-1">
+                    {{ classe.tarif ?? 0 }} Euro
+                  </span>
+                </td>
+                                   <td class="py-3 text-center">
+
          <button
         class="btn btn-icon btn-active-light-primary me-2"
         (click)="onEdit(classe.id)"

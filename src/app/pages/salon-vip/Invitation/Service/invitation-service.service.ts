@@ -23,8 +23,9 @@ export enum Categorie {
   providedIn: 'root'
 })
 export class InvitationServiceService {
-    private baseUrl = 'http://localhost:8222/api/invitations'; // adapte selon ton backend
   private authLocalStorageToken = `${environment.appVersion}-${environment.USERDATA_KEY}`;
+   private baseUrl = `${environment.apiUrl}/invitations`;  
+
 
   constructor(private http: HttpClient) {}
 

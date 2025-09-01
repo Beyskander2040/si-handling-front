@@ -14,6 +14,7 @@ export interface ClasseVoyageDto {
   accesAutorise: boolean;
   maxInvites?: number;
   dureeMaxMinutes?: number;
+  tarif?:number;
 }
 
 export interface CompagnieWithClassesDto {
@@ -29,13 +30,15 @@ export interface ClasseVoyage {
   accesAutorise: boolean;
   dureeMaxMinutes?: number;
   maxInvites?: number;
+  tarif?: number; 
 }
 @Injectable({
   providedIn: 'root'
 })
 export class ClasseVoyageService {
-  private baseUrl = 'http://localhost:8222/api/ClasseVoyage'; // adapte l'url selon ton backend
        private authLocalStorageToken = `${environment.appVersion}-${environment.USERDATA_KEY}`;
+                private baseUrl = `${environment.apiUrl}/ClasseVoyage`;  
+
 
   constructor(private http: HttpClient) { }
 
@@ -89,7 +92,7 @@ createClasseVoyage(classe: ClasseVoyage): Observable<ClasseVoyage> {
 
 
  getClassesByCompagnie(compagnieId: number): Observable<ClasseVoyageDto[]> {
-    const url = `${this.baseUrl}/compagnie/${compagnieId}`;
+    const url = `${this.baseUrl}/autorisees/${compagnieId}`;
 
     return this.http.get<ClasseVoyageDto[]>(url, {
       headers: this.getAuthHeaders(),

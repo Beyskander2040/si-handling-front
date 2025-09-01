@@ -20,7 +20,8 @@ export class ClasseVoyageUpdateComponent implements OnInit{
     compagniecodeIata: '',
     accesAutorise: false,
     dureeMaxMinutes: 0,
-    maxInvites: 0
+    maxInvites: 0,
+    tarif:0
   };
 
   isLoading = false;

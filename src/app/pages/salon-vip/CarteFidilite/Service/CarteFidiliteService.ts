@@ -13,6 +13,7 @@ export interface CarteFidiliteDto {
   accesAutorise: boolean;
   maxInvites?: number;
   dureeMaxMinutes?: number;
+  tarif?:number;
 }
 
 export interface CompagnieWithCartesDto {
@@ -21,6 +22,7 @@ export interface CompagnieWithCartesDto {
   compagnieLogo: string;
   compagnieCodeIata: string;
   cartes: CarteFidiliteDto[];
+
 }
 export interface CarteFidilite {
   nom: string;
@@ -28,13 +30,16 @@ export interface CarteFidilite {
   accesAutorise: boolean;
   dureeMaxMinutes?: number;
   maxInvites?: number;
+  tarif?:number;
+
 }
 @Injectable({
   providedIn: 'root'
 })
 export class CarteFidiliteService {
-  private baseUrl = 'http://localhost:8222/api/carteFidelite'; // adapte l'url selon ton backend
        private authLocalStorageToken = `${environment.appVersion}-${environment.USERDATA_KEY}`;
+                private baseUrl = `${environment.apiUrl}/carteFidelite`;  
+
 
   constructor(private http: HttpClient) { }
 

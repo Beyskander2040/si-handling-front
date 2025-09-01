@@ -1,0 +1,173 @@
+<div class="container py-4">
+    <!-- En-tête du rapport -->
+    <div class="report-header mb-4">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h2 class="mb-1"><i class="fas fa-chart-line me-2"></i>Rapport Journalier des Accès</h2>
+                <p class="mb-0">Compagnie aérienne: {{ compagnieId }} - Date: {{ today | date:'dd MMMM yyyy' }}</p>
+            </div>
+            <div>
+                <button class="btn btn-light me-2"><i class="fas fa-print me-1"></i> Imprimer</button>
+                <button class="btn btn-outline-secondary"><i class="fas fa-file-export me-1"></i> Exporter</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cartes de résumé -->
+  <div class="row mb-4" *ngIf="accesRapport">
+
+    <!-- Total Accès -->
+    <div class="col-md-3">
+        <div class="card summary-card">
+            <div class="card-body d-flex justify-content-between align-items-center">
+                <div>
+                    <h6 class="card-subtitle mb-1 text-muted">Total Accès</h6>
+                    <h3 class="mb-0">{{ accesRapport.accesList.length }}</h3>
+                </div>
+                <div class="display-5 text-primary"><i class="fas fa-users"></i></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Total Invités -->
+    <!-- <div class="col-md-3">
+        <div class="card summary-card">
+            <div class="card-body d-flex justify-content-between align-items-center">
+                <div>
+                    <h6 class="card-subtitle mb-1 text-muted">Invités</h6>
+                    <h3 class="mb-0">{{ totalInvites }}</h3>
+                </div>
+                <div class="display-5 text-success"><i class="fas fa-user-plus"></i></div>
+            </div>
+        </div>
+    </div> -->
+
+    <!-- Montant total CLASSE -->
+    <div class="col-md-3">
+        <div class="card summary-card">
+            <div class="card-body d-flex justify-content-between align-items-center">
+                <div>
+                    <h6 class="card-subtitle mb-1 text-muted">Montant CLASSE</h6>
+                    <h3 class="mb-0">{{ totalClasse | currency:'TND' }}</h3>
+                </div>
+                <div class="display-5 text-info"><i class="fas fa-chair"></i></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Montant total FIDELITE -->
+    <div class="col-md-3">
+        <div class="card summary-card">
+            <div class="card-body d-flex justify-content-between align-items-center">
+                <div>
+                    <h6 class="card-subtitle mb-1 text-muted">Montant FIDELITE</h6>
+                    <h3 class="mb-0">{{ totalFidelite | currency:'TND' }}</h3>
+                </div>
+                <div class="display-5 text-warning"><i class="fas fa-gift"></i></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Montant total général -->
+    <div class="col-md-3 mt-3">
+        <div class="card summary-card">
+            <div class="card-body d-flex justify-content-between align-items-center">
+                <div>
+                    <h6 class="card-subtitle mb-1 text-muted">Montant Total</h6>
+                    <h3 class="mb-0">{{ montantTotal | currency:'TND' }}</h3>
+                </div>
+                <div class="display-5 text-danger"><i class="fas fa-euro-sign"></i></div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+    <!-- Tableau des accès -->
+    <div class="card" *ngIf="accesRapport">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <span><i class="fas fa-table me-2"></i>Détail des Accès au Salon</span>
+            <span class="badge bg-primary">{{ accesRapport.accesList.length }} résultats</span>
+        </div>
+          <div class="filter-section">
+            <div class="row">
+                <div class="col-md-3 mb-2">
+                    <label for="datePicker" class="form-label">Date</label>
+                    <input type="date" class="form-control" id="datePicker" value="2025-08-26">
+                </div>
+                <div class="col-md-3 mb-2">
+                    <label for="statusFilter" class="form-label">Statut Facturation</label>
+                    <select class="form-select" id="statusFilter">
+                        <option value="all">Tous</option>
+                        <option value="pending">En Attente</option>
+                        <option value="paid">Facturé</option>
+                        <option value="canceled">Annulé</option>
+                    </select>
+                </div>
+                <div class="col-md-3 mb-2">
+                    <label for="accessTypeFilter" class="form-label">Type Accès</label>
+                    <select class="form-select" id="accessTypeFilter">
+                        <option value="all">Tous</option>
+                        <option value="class">Classe</option>
+                        <option value="loyalty">Carte Fidélité</option>
+                        <option value="invitation">Invitation</option>
+                    </select>
+                </div>
+                <div class="col-md-3 mb-2 d-flex align-items-end">
+                    <button class="btn btn-primary w-100"><i class="fas fa-filter me-1"></i> Appliquer les Filtres</button>
+                </div>
+            </div>
+        </div>
+        <table class="table table-hover align-middle">
+  <thead class="table-dark">
+                    <tr>
+                        <th>ID</th>
+                        <th>Passager</th>
+                        <th>Référence Vol</th>
+                        <th>Salon</th>
+                        <th>Type Accès</th>
+                        <th>Classe/Carte</th>
+                        <th>Tarif</th>
+                        <th>Invitations</th>
+                        <th>Heure Entrée</th>
+                        <th>Heure Sortie</th>
+                        <th>Statut</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let acces of accesRapport.accesList">
+                        <td>{{ acces.id }}</td>
+                        <td>{{ acces.nomPassager }}</td>
+                        <td>{{ acces.referenceVol }}</td>
+                        <td>{{ acces.salonNom }}</td>
+                        <td>
+                            <span class="badge" [ngClass]="{
+                                'bg-info': acces.typeAcces === 'CLASSE',
+                                'bg-warning': acces.typeAcces === 'FIDELITE'
+                            }">{{ acces.typeAcces }}</span>
+                        </td>
+                        <td>{{ acces.nomClasseOuCarte }}</td>
+                        <td>{{ acces.tarif | currency:'TND' }}</td>
+                        <td>{{ acces.nombreInvites }}</td>
+                        <td>{{ acces.heureEntree | date:'short' }}</td>
+                        <td>{{ acces.heureSortie | date:'short' }}</td>
+                        <td>
+                            <span class="status-badge"
+                                  [ngClass]="{
+                                    'status-pending': acces.statutFacturation === 'EN_ATTENTE',
+                                    'status-paid': acces.statutFacturation === 'FACTURE'
+                                  }">{{ acces.statutFacturation }}</span>
+                        </td>
+                    </tr>
+                </tbody>
+                <tfoot class="table-footer">
+                    <tr>
+                        <td colspan="6" class="text-end fw-bold">Total</td>
+                        <td>{{ accesRapport.montantTotal | currency:'TND' }}</td>
+                        <!-- <td>{{ accesRapport.accesList.reduce((sum, a) => sum + a.nombreInvites, 0) }}</td> -->
+                        <td colspan="3"></td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+</div>

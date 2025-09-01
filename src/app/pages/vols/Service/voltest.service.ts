@@ -108,13 +108,17 @@ export interface DataTablesResponse {
     data: any[];
 }
 
-
+export interface VolDTO1 {
+  code: string;
+}
 @Injectable({
   providedIn: 'root'
 })
 export class VoltestService {
-    private baseUrl = 'http://localhost:8222/api/vols';
+    // private baseUrl = 'http://localhost:8222/api/vols';
     private authLocalStorageToken = `${environment.appVersion}-${environment.USERDATA_KEY}`;
+    private baseUrl = `${environment.apiUrl}/vols`;  
+
 
 
   constructor(private http: HttpClient) { }
@@ -129,6 +133,16 @@ export class VoltestService {
       Authorization: `Bearer ${authData.authToken}`
     });
   }
+  getTodayVols(): Observable<VolDTO1[]> {
+    return this.http.get<VolDTO1[]>(`${this.baseUrl}/aujourdhui`, {
+      headers: this.getAuthHeaders(),
+      withCredentials: true
+    }).pipe(
+      tap(response => console.log('[getTodayVols] Response:', response)),
+      catchError(this.handleError)
+    );
+  }
+
     getAllSerieVols(): Observable<SerieVolDTO[]> {
     return this.http.get<SerieVolDTO[]>(`${this.baseUrl}/allSerie`, {
       headers: this.getAuthHeaders(),

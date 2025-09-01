@@ -1,0 +1,89 @@
+<div class="container mt-5">
+  <div class="text-center mb-5">
+    <h2 class="fw-bold text-primary display-6">Valider une Invitation</h2>
+    <p class="text-muted fs-6">Entrez le code d'invitation ou scannez le QR code</p>
+  </div>
+
+  <form [formGroup]="invitationForm" (ngSubmit)="onSubmit()" class="card p-5 shadow-lg border-0 rounded-4">
+    <!-- Code d'invitation -->
+    <div class="mb-4 position-relative">
+      <label for="code" class="form-label fw-semibold">Code d'invitation</label>
+      <div class="input-group input-group-lg rounded-3 overflow-hidden shadow-sm">
+        <span class="input-group-text bg-light border-end-0"><i class="fas fa-ticket-alt text-primary"></i></span>
+        <input 
+          type="text" 
+          id="code" 
+          class="form-control border-start-0"
+          formControlName="code"
+          placeholder="Veuillez entrez le code"
+          [class.is-invalid]="invitationForm.get('code')?.touched && invitationForm.get('code')?.invalid">
+        <span class="input-group-text qr-scanner bg-primary text-white" style="cursor:pointer;">
+          <i class="fas fa-qrcode"></i>
+        </span>
+      </div>
+      <div *ngIf="invitationForm.get('code')?.touched && invitationForm.get('code')?.invalid" 
+           class="text-danger mt-2 small fst-italic">
+        <i class="fas fa-exclamation-circle me-1"></i> Le code est obligatoire
+      </div>
+    </div>
+
+    <!-- Bouton Valider -->
+    <button type="submit" class="btn btn-primary  mb-4 py-2 rounded-4 fw-semibold fs-5 shadow-sm hover-scale">
+      <i class="fas fa-check-circle me-2"></i> Valider l'invitation
+    </button>
+
+    <!-- Divider -->
+    <div class="d-flex align-items-center my-4">
+      <hr class="flex-grow-1">
+      <span class="mx-3 text-muted small">OU</span>
+      <hr class="flex-grow-1">
+    </div>
+
+    <!-- Scan QR Code -->
+    <div class="text-center">
+      <button type="button" class="btn btn-outline-primary scan-btn rounded-4 px-5 py-2 fw-semibold shadow-sm hover-scale">
+        <i class="fas fa-camera me-2"></i> Scanner le QR Code
+      </button>
+    </div>
+
+    <!-- Messages -->
+    <div *ngIf="message" class="alert alert-success mt-4 d-flex align-items-center rounded-4 shadow-sm fade-in">
+      <i class="fas fa-check-circle me-2 fs-5"></i>
+      <div>{{ message }}</div>
+    </div>
+
+    <div *ngIf="erreur" class="alert alert-danger mt-4 d-flex align-items-center rounded-4 shadow-sm fade-in">
+      <i class="fas fa-exclamation-triangle me-2 fs-5"></i>
+      <div>{{ erreur }}</div>
+    </div>
+  </form>
+</div>
+
+<style>
+/* Animations */
+.fade-in {
+  animation: fadeIn 0.4s ease-in-out;
+}
+@keyframes fadeIn {
+  from {opacity: 0; transform: translateY(-5px);}
+  to {opacity: 1; transform: translateY(0);}
+}
+
+/* Hover effect for buttons */
+.hover-scale:hover {
+  transform: scale(1.03);
+  transition: transform 0.2s ease-in-out;
+}
+
+/* Input focus */
+.form-control:focus {
+  box-shadow: 0 0 8px rgba(0,123,255,0.3);
+  border-color: #0d6efd;
+}
+
+/* QR code icon hover */
+.qr-scanner:hover {
+  background-color: #0b5ed7;
+  transition: background-color 0.2s;
+}
+</style>
