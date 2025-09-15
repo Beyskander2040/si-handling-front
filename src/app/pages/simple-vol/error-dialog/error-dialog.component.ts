@@ -26,4 +26,5 @@ export class ErrorDialogComponent {
   close(): void {
     this.dialogRef.close();
   }
+  
 }

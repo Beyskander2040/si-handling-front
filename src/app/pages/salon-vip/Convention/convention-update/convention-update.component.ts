@@ -1,5 +1,5 @@
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
-import { ConventionDto, ConventionService } from '../Service/ConventionService';
+import { ConventionDto, ConventionService, OrganisationDto } from '../Service/ConventionService';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FormArray, FormBuilder, FormGroup, Validators } from '@angular/forms';
 
@@ -9,106 +9,85 @@ import { FormArray, FormBuilder, FormGroup, Validators } from '@angular/forms';
   styleUrls: ['./convention-update.component.scss'],
   standalone:false
 })
-export class ConventionUpdateComponent implements OnInit{
-  conventionForm!: FormGroup;
+export class ConventionUpdateComponent {
+ organisationForm!: FormGroup;
+  logoFile?: File;
+  organisationId!: number;
   loading = false;
-  submitted = false;
   errorMessage = '';
-  conventionId!: number;
+  
 
   constructor(
     private fb: FormBuilder,
     private conventionService: ConventionService,
-    public router: Router,
-    private route: ActivatedRoute
+    private route: ActivatedRoute,
+    private router: Router
   ) {}
 
   ngOnInit(): void {
-    this.conventionId = Number(this.route.snapshot.paramMap.get('id'));
+    this.organisationId = Number(this.route.snapshot.paramMap.get('id'));
+console.log('Organisation ID:', this.organisationId);
 
-    // Initialisation du formulaire
-    this.conventionForm = this.fb.group({
-      reference: ['', Validators.required],
-      organisation: ['', Validators.required],
-      dateDebut: ['', Validators.required],
-      dateFin: ['', Validators.required],
-      active: [true],
-      conditionsAcces: this.fb.array([])
+    // Initialiser le formulaire
+    this.organisationForm = this.fb.group({
+      nom: ['', Validators.required],
+      email: ['', [Validators.required, Validators.email]],
+      nombrePassagersAutorises: [0, [Validators.required, Validators.min(0)]],
+      logoFile: [null]
     });
 
     // Charger les données existantes
-    this.loadConvention();
+    this.loadOrganisation();
   }
 
-  get f() {
-    return this.conventionForm.controls;
-  }
-
-  get conditionsAcces(): FormArray {
-    return this.conventionForm.get('conditionsAcces') as FormArray;
-  }
-
-  loadConvention(): void {
-    this.conventionService.getConventionById(this.conventionId).subscribe({
-      next: (convention: ConventionDto) => {
-        this.conventionForm.patchValue({
-          reference: convention.reference,
-          organisation: convention.organisation,
-          dateDebut: convention.dateDebut,
-          dateFin: convention.dateFin,
-          active: convention.active
+  loadOrganisation(): void {
+    this.conventionService.getConventionById(this.organisationId).subscribe({
+      next: (org: OrganisationDto) => {
+        this.organisationForm.patchValue({
+          nom: org.nom,
+          email: org.email,
+          nombrePassagersAutorises: org.nombrePassagersAutorises
         });
-
-        // Initialiser les conditions
-        if (convention.conditionsAcces?.length) {
-          convention.conditionsAcces.forEach(cond => {
-            this.conditionsAcces.push(this.fb.group({
-              typeCarte: [cond.typeCarte, Validators.required],
-              classeVoyage: [cond.classeVoyage, Validators.required],
-              maxInvitationsParJour: [cond.maxInvitationsParJour, [Validators.required, Validators.min(1)]]
-            }));
-          });
-        }
       },
       error: err => {
-        console.error('Erreur chargement convention', err);
-        this.errorMessage = 'Impossible de charger la convention.';
+        console.error('Erreur chargement organisation', err);
+        this.errorMessage = 'Impossible de charger l’organisation';
       }
     });
   }
 
-  addCondition(): void {
-    this.conditionsAcces.push(this.fb.group({
-      typeCarte: ['', Validators.required],
-      classeVoyage: ['', Validators.required],
-      maxInvitationsParJour: [1, [Validators.required, Validators.min(1)]]
-    }));
-  }
-
-  removeCondition(index: number): void {
-    this.conditionsAcces.removeAt(index);
-  }
-
-  onSubmit(): void {
-    this.submitted = true;
-    this.errorMessage = '';
-
-    if (this.conventionForm.invalid) {
-      return;
+  onFileSelected(event: any): void {
+    const file: File = event.target.files[0];
+    if (file) {
+      this.logoFile = file;
     }
-
-    this.loading = true;
-
-    this.conventionService.updateConvention(this.conventionId, this.conventionForm.value).subscribe({
-      next: () => {
-        this.loading = false;
-        this.router.navigate(['/apps/SalonVIP/conventions']);
-      },
-      error: err => {
-        console.error('Erreur mise à jour convention', err);
-        this.errorMessage = 'Impossible de mettre à jour la convention.';
-        this.loading = false;
-      }
-    });
   }
+
+ onSubmit(): void {
+  if (this.organisationForm.invalid) return;
+
+  this.loading = true;
+
+  const { nom, email, nombrePassagersAutorises } = this.organisationForm.value;
+
+  this.conventionService.updateConvention(
+    this.organisationId,
+    nom,
+    email,
+    nombrePassagersAutorises,
+    this.logoFile
+  ).subscribe({
+    next: (res) => {
+      console.log('Organisation mise à jour:', res);
+      this.loading = false;
+      this.router.navigate(['/apps/SalonVIP/conventions']);
+    },
+    error: (err) => {
+      console.error('Erreur mise à jour', err);
+      this.errorMessage = 'Erreur lors de la mise à jour';
+      this.loading = false;
+    }
+  });
+}
+
 }

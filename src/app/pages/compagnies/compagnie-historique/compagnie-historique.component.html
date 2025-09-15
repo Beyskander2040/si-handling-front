@@ -1,15 +1,7 @@
 <div class="container-fluid py-4">
-  <!-- Header with back button and title -->
+  <!-- Header -->
   <div class="d-flex align-items-center mb-4">
-    <!-- <button class="btn btn-icon btn-light-primary me-3" routerLink="/apps/companies"> -->
-      <!-- <i class="fas fa-arrow-left"></i>
-    </button> -->
-    <h2 class="mb-0"> Historique de Modification </h2>
-    <div class="ms-auto">
-      <!-- <button class="btn btn-sm btn-outline-secondary" (click)="exportToCSV()"> -->
-        <!-- <i class="fas fa-download me-2"></i>Export -->
-      <!-- </button> -->
-    </div>
+    <h2 class="mb-0">Historique de Modification</h2>
   </div>
 
   <!-- Loading State -->
@@ -26,7 +18,7 @@
     <button type="button" class="btn-close" (click)="errorMessage = ''"></button>
   </div>
 
-  <!-- Timeline View (Alternative to Table) -->
+  <!-- Timeline -->
   <div *ngIf="!loading && historique.length > 0" class="timeline-container">
     <div *ngFor="let mod of historique" class="timeline-item">
       <div class="timeline-badge" [ngClass]="{
@@ -40,6 +32,7 @@
           'fas fa-trash': mod.operation === 'DELETE'
         }"></i>
       </div>
+
       <div class="timeline-content card">
         <div class="card-header bg-transparent">
           <div class="d-flex justify-content-between align-items-center">
@@ -52,26 +45,34 @@
               {{ mod.operation }}
             </span>
           </div>
-    <div class="d-flex align-items-center mt-2">
-  <i class="fas fa-user-circle me-2 text-muted"></i>
-  <span class="text-primary fw-medium"> Modifier par : {{ mod.auteur || 'System' }}</span>
-</div>
-     </div>
- 
+          <div class="d-flex align-items-center mt-2">
+            <i class="fas fa-user-circle me-2 text-muted"></i>
+            <span class="text-primary fw-medium">Modifié par : {{ mod.auteur || 'System' }}</span>
+          </div>
+        </div>
+
+        <!-- Tableau des différences -->
         <div class="card-body">
-          <div class="row">
-            <div class="col-md-6">
-              <h6 class="text-muted mb-3">Before:</h6>
-              <div class="diff-container bg-light p-3 rounded">
-                <pre class="mb-0 text-danger">{{ formatJsonDiff(mod.avant) }}</pre>
-              </div>
-            </div>
-            <div class="col-md-6">
-              <h6 class="text-muted mb-3">After:</h6>
-              <div class="diff-container bg-light p-3 rounded">
-                <pre class="mb-0 text-success">{{ formatJsonDiff(mod.apres) }}</pre>
-              </div>
-            </div>
+          <h6 class="text-muted mb-3">Changements :</h6>
+          <table class="table table-sm table-bordered" *ngIf="getDifferences(mod.avant, mod.apres).length > 0">
+            <thead class="table-light">
+              <tr>
+                <th>Champ</th>
+                <th>Avant</th>
+                <th>Après</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let diff of getDifferences(mod.avant, mod.apres)">
+                <td class="fw-bold">{{ diff.key }}</td>
+                <td class="text-danger">{{ diff.before }}</td>
+                <td class="text-success">{{ diff.after }}</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div *ngIf="getDifferences(mod.avant, mod.apres).length === 0" class="text-muted fst-italic">
+            Aucun champ modifié.
           </div>
         </div>
       </div>
@@ -85,9 +86,9 @@
     </div>
     <h4 class="mt-3">No history found</h4>
     <p class="text-muted">This company has no modification history yet.</p>
- 
   </div>
+
   <button class="btn btn-primary mt-3" routerLink="/apps/companies">
-      Back to Companies List
-    </button>
+    Back to Companies List
+  </button>
 </div>

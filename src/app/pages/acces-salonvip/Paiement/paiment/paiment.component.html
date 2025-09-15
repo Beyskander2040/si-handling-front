@@ -1,0 +1,61 @@
+<div class="container">
+  <header>
+    <h1>Paiement - Salon VIP</h1>
+    <div class="subtitle">Renseignez les informations pour valider le paiement</div>
+  </header>
+
+  <div class="form-container">
+    <form #paiementForm="ngForm">
+
+      <div class="form-section">
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Nom</label>
+            <input type="text" class="form-control" [(ngModel)]="paiement.passagerNom" name="passagerNom" required>
+          </div>
+
+          <div class="form-group">
+            <label>Prénom</label>
+            <input type="text" class="form-control" [(ngModel)]="paiement.passagerPrenom" name="passagerPrenom" required>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Référence vol</label>
+            <input type="text" class="form-control" [(ngModel)]="paiement.passagerReferenceVol" name="passagerReferenceVol" required>
+          </div>
+
+          <div class="form-group">
+            <label>Montant (DT)</label>
+            <input type="number" class="form-control" [(ngModel)]="paiement.montant" name="montant" min="0" required>
+          </div>
+        </div>
+
+        <!-- Nouveau : Choix du mode de paiement -->
+        <div class="form-row">
+          <label>Mode de paiement :</label>
+          <div class="form-group">
+            <div class="form-check">
+              <input type="radio" class="form-check-input" name="mode" value="ESPECES" [(ngModel)]="paiement.mode" id="modeEspeces">
+              <label class="form-check-label" for="modeEspeces">Espèces</label>
+            </div>
+            <div class="form-check">
+              <input type="radio" class="form-check-input" name="mode" value="CARTE" [(ngModel)]="paiement.mode" id="modeCarte">
+              <label class="form-check-label" for="modeCarte">Carte bancaire</label>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="button-group mt-3">
+        <button type="button" class="btn btn-primary" (click)="payerEtTelechargerPdf()" [disabled]="paiementForm.invalid">
+          <i class="fas fa-check-circle"></i> Valider Paiement et Télécharger Reçu
+        </button>
+      </div>
+
+    </form>
+  </div>
+</div>

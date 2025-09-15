@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
-import { FormArray, FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { ConventionDto, ConventionService,  } from '../Service/ConventionService';
+import { FormArray, FormBuilder, FormGroup, NgForm, Validators } from '@angular/forms';
+import { ConventionDto, ConventionService, OrganisationDto,  } from '../Service/ConventionService';
 import { Router } from '@angular/router';
 
 @Component({
@@ -9,81 +9,48 @@ import { Router } from '@angular/router';
   styleUrls: ['./convention-create.component.scss'],
   standalone:false
 })
-export class ConventionCreateComponent implements OnInit  {
-conventionForm!: FormGroup;
-  loading = false;
-  submitted = false;
-  errorMessage = '';
+export class ConventionCreateComponent   {
+  organisation: OrganisationDto = {
+    nom: '',
+    email: '',
+    nombrePassagersAutorises: 0,
+    logoUrl: ''
+  };
 
+  logoPreview: string | ArrayBuffer | null = null;
   constructor(
     private fb: FormBuilder,
     private conventionService: ConventionService,
     private router: Router
   ) {}
 
-  ngOnInit(): void {
-    this.conventionForm = this.fb.group({
-      reference: ['', Validators.required],
-      organisation: ['', Validators.required],
-      dateDebut: ['', Validators.required],
-      dateFin: ['', Validators.required],
-      active: [true],
-      conditionsAcces: this.fb.array([
-        this.createConditionAcces()
-      ])
-    });
-  }
+ onLogoSelected(event: any) {
+    const file = event.target.files[0];
+    if (file) {
+      this.organisation.logo = file;
 
-  // Getter pour accéder facilement au FormArray
-  get conditionsAcces(): FormArray {
-    return this.conventionForm.get('conditionsAcces') as FormArray;
-  }
-
-  // Créer un groupe pour une condition d’accès
-  createConditionAcces(): FormGroup {
-    return this.fb.group({
-      typeCarte: ['', Validators.required],
-      classeVoyage: ['', Validators.required],
-      maxInvitationsParJour: ['', [Validators.required, Validators.min(1)]]
-    });
-  }
-
-  // Ajouter une nouvelle condition
-  addCondition(): void {
-    this.conditionsAcces.push(this.createConditionAcces());
-  }
-
-  // Supprimer une condition
-  removeCondition(index: number): void {
-    this.conditionsAcces.removeAt(index);
-  }
-
-  // Getter pour accès rapide aux champs
-  get f() {
-    return this.conventionForm.controls;
-  }
-
-  onSubmit(): void {
-    this.submitted = true;
-    this.errorMessage = '';
-
-    if (this.conventionForm.invalid) {
-      return;
+      // Aperçu du logo
+      const reader = new FileReader();
+      reader.onload = e => this.logoPreview = reader.result;
+      reader.readAsDataURL(file);
     }
+  }
 
-    this.loading = true;
+  // Soumission du formulaire
+  createOrganisation(form: NgForm) {
+    if (form.invalid) return;
 
-    const newConvention: ConventionDto = this.conventionForm.value;
+    this.conventionService.createOrganisation(this.organisation).subscribe({
+      next: (res) => {
+        alert(`Organisation "${res.nom}" créée avec succès !`);
+        form.resetForm();
+        this.logoPreview = null;
+        this.router.navigate(['/apps/SalonVIP/conventions']);
 
-    this.conventionService.createConvention(newConvention).subscribe({
-      next: () => {
-        this.loading = false;
-        this.router.navigate(['/apps/SalonVIP/conventions']); // redirection vers la liste
       },
       error: (err) => {
-        console.error('Erreur ajout convention:', err);
-        this.errorMessage = 'Impossible de créer la convention.';
-        this.loading = false;
+        console.error('Erreur création organisation', err);
+        alert('Erreur lors de la création de l\'organisation.');
       }
     });
   }

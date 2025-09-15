@@ -1,9 +1,17 @@
-<form [formGroup]="otpForm" (ngSubmit)="verifyOtp()">
-  <h2>Vérification OTP</h2>
-
-  <div *ngIf="errorMessage" class="alert alert-danger">{{ errorMessage }}</div>
-
-  <label>Code OTP:</label>
-  <input type="text" formControlName="otp" class="form-control" />
-  <button type="submit" class="btn btn-primary" [disabled]="otpForm.invalid">Vérifier</button>
-</form>
+<div class="otp-page">
+  <form [formGroup]="otpForm" (ngSubmit)="verifyOtp()" class="otp-card">
+    <div class="otp-logo">
+      <img src="./assets/media/logos/logo-black.png" alt="Tunisair Handling">
+    </div>
+    <div class="otp-header">
+      <h2>Vérification OTP</h2>
+      <p>Veuillez entrer le code OTP envoyé à votre email</p>
+    </div>
+    <div *ngIf="errorMessage" class="alert alert-danger">{{ errorMessage }}</div>
+    <div class="form-group">
+      <label for="otp">Code OTP</label>
+      <input type="text" id="otp" formControlName="otp" class="form-control" />
+    </div>
+    <button type="submit" class="btn-continue" [disabled]="otpForm.invalid">Vérifier</button>
+  </form>
+</div>

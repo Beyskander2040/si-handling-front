@@ -31,7 +31,8 @@ export class CrudComponent implements OnInit, AfterViewInit, OnDestroy {
   @Output() blockEvent = new EventEmitter<number>();
   @Output() detailEvent = new EventEmitter<number>();
  
-
+  @Input() showDetailButton: boolean = true; // par défaut visible
+ 
   dtOptions: Config = {};
 
   @ViewChild(DataTableDirective, { static: false })
@@ -122,8 +123,8 @@ const detailButton = `
           buttons.push(deleteButton);
         }
 
-        buttons.push(detailButton);
-
+      if (this.showDetailButton) {  // <-- condition ici
+       buttons.push(detailButton);}
       //   if (this.blockEvent.observed) {
       //    buttons.push(blockButton);  // Add block button to the array
       //  } 

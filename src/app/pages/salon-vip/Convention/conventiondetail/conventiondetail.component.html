@@ -1,4 +1,4 @@
-<div class="container mt-4" *ngIf="!loading; else loadingTpl">
+<!-- <div class="container mt-4" *ngIf="!loading; else loadingTpl">
   <div class="card shadow-lg rounded-4 overflow-hidden border-0 convention-card">
     <div class="card-header convention-header py-4">
       <div class="d-flex justify-content-between align-items-center">
@@ -8,14 +8,11 @@
           </div>
           <h4 class="mb-0 text-white">Détails de la convention</h4>
         </div>
-        <!-- <button class="btn btn-light btn-sm rounded-pill" (click)="backToList()">
-          <i class="fas fa-arrow-left me-1"></i>Retour
-        </button> -->
+      
       </div>
     </div>
     
     <div class="card-body p-4" *ngIf="convention; else errorTpl">
-      <!-- En-tête avec informations principales -->
       <div class="row mb-4 align-items-end">
         <div class="col-md-8">
           <h3 class="text-primary fw-bold mb-2">{{ convention.organisation }}</h3>
@@ -30,17 +27,11 @@
         </div>
         <div class="col-md-4 text-md-end mt-2 mt-md-0">
           <div class="d-flex flex-column flex-md-row justify-content-md-end align-items-md-center">
-            <!-- <button class="btn btn-outline-primary btn-sm me-md-2 mb-2 mb-md-0 rounded-pill">
-              <i class="fas fa-print me-1"></i>Imprimer
-            </button> -->
-            <!-- <button class="btn btn-outline-secondary btn-sm rounded-pill">
-              <i class="fas fa-share-alt me-1"></i>Partager
-            </button> -->
+         
           </div>
         </div>
       </div>
       
-      <!-- Informations sur les dates -->
       <div class="row mb-4">
         <div class="col-md-6 mb-3 mb-md-0">
           <div class="card h-100 border-0 date-card date-start">
@@ -68,7 +59,6 @@
         </div>
       </div>
       
-      <!-- Section Conditions d'accès -->
       <div class="mt-5">
         <h5 class="section-title position-relative mb-4">
           <i class="fas fa-key me-2"></i>Conditions d'accès
@@ -116,7 +106,6 @@
         </ng-template>
       </div>
       
-      <!-- Actions -->
       <div class="d-flex justify-content-between mt-5 pt-3 border-top">
         <button class="btn btn-outline-secondary rounded-pill" (click)="backToList()">
           <i class="fas fa-arrow-left me-2"></i>Retour à la liste
@@ -125,9 +114,7 @@
           <button class="btn btn-outline-primary me-2 rounded-pill">
             <i class="fas fa-edit me-2"></i>Modifier
           </button>
-          <!-- <button class="btn btn-primary rounded-pill">
-            <i class="fas fa-check me-2"></i>Approuver
-          </button> -->
+     
         </div>
       </div>
     </div>
@@ -155,9 +142,7 @@
     </div>
     <h4 class="text-danger mb-3">Oups ! Une erreur est survenue</h4>
     <p class="text-muted mb-4">{{ errorMessage }}</p>
-    <!-- <button class="btn btn-primary rounded-pill me-2" (click)="reload()">
-      <i class="fas fa-redo me-2"></i>Réessayer
-    </button> -->
+ 
     <button class="btn btn-outline-secondary rounded-pill" (click)="backToList()">
       <i class="fas fa-arrow-left me-2"></i>Retour à la liste
     </button>
@@ -285,4 +270,4 @@
       padding: 1.5rem;
     }
   }
-</style>
+</style> -->

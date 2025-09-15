@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AuthHTTPService } from '../../services/auth-http';
+import { BehaviorSubject } from 'rxjs';
 
 @Component({
   selector: 'app-reset-password',
@@ -14,6 +15,7 @@ export class ResetPasswordComponent implements OnInit {
   token: string;
   isSuccess = false;
   errorMessage = '';
+isLoading$ = new BehaviorSubject<boolean>(false);
 
   constructor(
     private fb: FormBuilder,
@@ -39,22 +41,25 @@ export class ResetPasswordComponent implements OnInit {
       ? null : { mismatch: true };
   }
 
-  onSubmit() {
-    if (this.resetForm.invalid) return;
-  
-    this.authService.resetPassword(
-      this.token,
-      this.resetForm.value.newPassword
-    ).subscribe({
-      next: () => {
-        this.isSuccess = true;
-        console.log('Password reset successful. Redirecting to login...');
-        setTimeout(() => this.router.navigate(['/auth/login']), 3000);
-      },
-      error: (err) => {
-        this.errorMessage = err.error.message || 'Failed to reset password';
-      }
-    });
-  }
+onSubmit() {
+  if (this.resetForm.invalid) return;
+
+  this.isLoading$.next(true);   
+  this.authService.resetPassword(
+    this.token,
+    this.resetForm.value.newPassword
+  ).subscribe({
+    next: () => {
+      this.isSuccess = true;
+      this.isLoading$.next(false);  
+      setTimeout(() => this.router.navigate(['/auth/login']), 4000);
+    },
+    error: (err) => {
+      this.errorMessage = err.error.message || 'Failed to reset password';
+      this.isLoading$.next(false);  
+    }
+  });
+}
+
   
 }

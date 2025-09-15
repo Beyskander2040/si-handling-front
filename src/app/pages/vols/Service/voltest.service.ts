@@ -162,6 +162,17 @@ addSerieVol(payload: any): Observable<SerieVolDTO> {
     catchError(this.handleError)
   );
 }
+deleteSerieVol(serieVolId: number): Observable<any> {
+  const url = `${this.baseUrl}/deleteserie/${serieVolId}`;
+  return this.http.delete<any>(url, {
+    headers: this.getAuthHeaders(),
+    withCredentials: true
+  }).pipe(
+    tap(res => console.log(`[deleteSerieVol] Série supprimée:`, res)),
+    catchError(this.handleError)
+  );
+}
+
 
 updateSerieVol(id: number, serieVol: any): Observable<any> {
   return this.http.put(`${this.baseUrl}/serievols/${id}`, serieVol);

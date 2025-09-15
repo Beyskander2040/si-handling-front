@@ -239,40 +239,40 @@
           </div>
 
           <!-- Quick Actions -->
-          <div class="card border-0 shadow-sm">
-            <div class="card-header bg-white border-bottom py-3">
-              <h5 class="mb-0 fw-bold text-primary">
-                <i class="fas fa-bolt me-2"></i> Actions
-              </h5>
-            </div>
-            <div class="card-body">
-              <div class="d-grid gap-2">
-     <button class="btn btn-primary" (click)="goToEdit(vol?.id)">
-  <i class="fas fa-edit me-2"></i> Modifier le vol
-</button>
-<button class="btn btn-danger btn-sm" (click)="onDeleteVol(vol?.id)">
-  <i class="fas fa-trash-alt"></i> Supprimer
-</button>
-        <div class="dropdown">
+        <!-- Quick Actions -->
+<div class="card border-0 shadow-sm">
+  <div class="card-header bg-white border-bottom py-3">
+    <h5 class="mb-0 fw-bold text-primary">
+      <i class="fas fa-bolt me-2"></i> Actions
+    </h5>
+  </div>
+  <div class="card-body">
+    <!-- Buttons in a flex row with gap -->
+    <div class="d-flex flex-wrap gap-2">
+      <button class="btn btn-primary btn-sm" style="min-width:120px;" (click)="goToEdit(vol?.id)">
+        <i class="fas fa-edit me-2"></i> Modifier
+      </button>
+      <button class="btn btn-danger btn-sm" style="min-width:120px;" (click)="onDeleteVol(vol?.id)">
+        <i class="fas fa-trash-alt me-2"></i> Supprimer
+      </button>
+
+      <!-- Dropdown for status -->
+      <div class="dropdown">
         <button
-          class="btn btn-secondary dropdown-toggle"
+          class="btn btn-secondary btn-sm dropdown-toggle"
           type="button"
           id="dropdownStatusButton"
           data-bs-toggle="dropdown"
           aria-expanded="false"
+          style="min-width:140px;"
         >
           Changer le statut
         </button>
         <ul class="dropdown-menu" aria-labelledby="dropdownStatusButton">
-          <li
-            *ngFor="let key of statutKeys"
-            [class.disabled]="vol?.statutVol === statutEnum[key]"
-          >
+          <li *ngFor="let key of statutKeys" [class.disabled]="vol?.statutVol === statutEnum[key]">
             <a
               class="dropdown-item"
-              (click)="
-                vol?.statutVol !== statutEnum[key] && changerStatutVol(statutEnum[key])
-              "
+              (click)="vol?.statutVol !== statutEnum[key] && changerStatutVol(statutEnum[key])"
               [class.text-muted]="vol?.statutVol === statutEnum[key]"
             >
               <i class="fas me-2" [ngClass]="statusMap[statutEnum[key]].icon"></i>
@@ -281,11 +281,6 @@
           </li>
         </ul>
       </div>
-              </div>
-            </div>
-          </div>
-
-        </div>
-      </div>
     </div>
   </div>
+</div>

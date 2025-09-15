@@ -421,6 +421,10 @@ initializeVolSimpleTable(): void {
   deleteVol(id: number): void {
     // Implement delete functionality
   }
+    delete(id: number) {
+
+   
+  }
 
 envoyerMessageMvt(): void {
   const message = this.filterForm.get('messageMvt')?.value;

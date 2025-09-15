@@ -66,7 +66,7 @@ getAllCompagnies(): Observable<CompagnieAerienneDTO[]> {
      })
     );
 } 
-   getLogo(filename: string): Observable<Blob> {
+     getLogo(filename: string): Observable<Blob> {
   const url = `${this.baseUrl}/logos/${filename}`;
 
   const lsValue = localStorage.getItem(this.authLocalStorageToken);
@@ -86,7 +86,6 @@ getAllCompagnies(): Observable<CompagnieAerienneDTO[]> {
     withCredentials: true
   });
 }
-
 getCompagnieById(id: number): Observable<CompagnieAerienneDTO> {
         const url = `${this.baseUrl}/getById/${id}`;
         const lsValue = localStorage.getItem(this.authLocalStorageToken);

@@ -1,67 +1,100 @@
-.error-dialog-container {
-  padding: 24px;
-  width: 400px;
-  border-radius: 12px;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
-  background-color: #fff;
-  animation: fadeInScale 0.3s ease-out;
-}
+// .modal-wrapper {
+//   display: flex;
+//   justify-content: center;
+//   align-items: center;
+//   animation: fadeInScale 0.35s ease-out;
+// }
 
-.dialog-header {
-  display: flex;
-  align-items: center;
-  margin-bottom: 20px;
-}
+// .error-dialog-container {
+//   width: 420px;
+//   padding: 28px;
+//   border-radius: 16px;
+//   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+//   background-color: #fff;
+//   font-family: 'Roboto', Arial, sans-serif;
+//   position: relative;
+//   overflow: hidden;
+// }
 
-.error-icon {
-  color: #e53935;
-  font-size: 32px;
-  margin-right: 12px;
-}
+// .dialog-header {
+//   display: flex;
+//   align-items: center;
+//   margin-bottom: 22px;
+// }
 
-.dialog-title {
-  color: #e53935;
-  font-size: 22px;
-  font-weight: 600;
-}
+// .error-icon {
+//   color: #e53935;
+//   font-size: 38px;
+//   margin-right: 14px;
+//   animation: bounce 0.6s ease;
+// }
 
-.dialog-content {
-  margin-bottom: 20px;
-}
+// .dialog-title {
+//   color: #e53935;
+//   font-size: 24px;
+//   font-weight: 700;
+//   line-height: 1.2;
+// }
 
-.error-main-text {
-  color: #424242;
-  font-size: 16px;
-  margin: 0 0 8px 0;
-}
+// .dialog-content {
+//   margin-bottom: 24px;
+// }
 
-.error-code {
-  background: #fbe9e7;
-  color: #d32f2f;
-  font-family: monospace;
-  padding: 6px 10px;
-  border-radius: 6px;
-  font-size: 14px;
-  display: inline-block;
-}
+// .error-main-text {
+//   color: #424242;
+//   font-size: 16px;
+//   margin: 0 0 10px 0;
+//   line-height: 1.5;
+// }
 
-.dialog-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 12px;
-}
+// .error-code {
+//   background: #fbe9e7;
+//   color: #d32f2f;
+//   font-family: monospace;
+//   padding: 8px 12px;
+//   border-radius: 8px;
+//   font-size: 14px;
+//   display: inline-block;
+// }
 
-.cancel-btn {
-  color: #555;
-  border-color: #ccc;
-}
+// .dialog-actions {
+//   display: flex;
+//   justify-content: flex-end;
+//   gap: 14px;
+// }
 
-.confirm-btn {
-  background-color: #e53935;
-  color: white;
-}
+// .cancel-btn {
+//   color: #555;
+//   border-color: #ccc;
+//   font-weight: 500;
+//   transition: all 0.2s ease-in-out;
+// }
 
-@keyframes fadeInScale {
-  0% { opacity: 0; transform: scale(0.95); }
-  100% { opacity: 1; transform: scale(1); }
-}
+// .cancel-btn:hover {
+//   background-color: #f5f5f5;
+// }
+
+// .confirm-btn {
+//   background-color: #e53935;
+//   color: white;
+//   font-weight: 600;
+//   padding: 0.55rem 1.2rem;
+//   border-radius: 8px;
+//   transition: all 0.2s ease-in-out;
+// }
+
+// .confirm-btn:hover {
+//   background-color: #d32f2f;
+//   transform: translateY(-2px);
+// }
+
+// @keyframes fadeInScale {
+//   0% { opacity: 0; transform: scale(0.9); }
+//   100% { opacity: 1; transform: scale(1); }
+// }
+
+// @keyframes bounce {
+//   0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+//   40% { transform: translateY(-6px); }
+//   60% { transform: translateY(-3px); }
+// }

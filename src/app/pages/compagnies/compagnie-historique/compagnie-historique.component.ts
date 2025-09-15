@@ -60,4 +60,26 @@ export class CompagnieHistoriqueComponent implements OnInit {
       return jsonString;
     }
   }
+  getDifferences(beforeJson: string, afterJson: string): { key: string, before: any, after: any }[] {
+  try {
+    const before = JSON.parse(beforeJson || '{}');
+    const after = JSON.parse(afterJson || '{}');
+    const diffs: any[] = [];
+
+    Object.keys({ ...before, ...after }).forEach(key => {
+      if (before[key] !== after[key]) {
+        diffs.push({
+          key,
+          before: before[key] ?? '-',
+          after: after[key] ?? '-'
+        });
+      }
+    });
+
+    return diffs;
+  } catch {
+    return [];
+  }
+}
+
 }

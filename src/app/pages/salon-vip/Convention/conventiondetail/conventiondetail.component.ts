@@ -1,5 +1,5 @@
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
-import { ConventionDto, ConventionService } from '../Service/ConventionService';
+import { ConventionDto, ConventionService, OrganisationDto } from '../Service/ConventionService';
 import { ActivatedRoute, Router } from '@angular/router';
 
 @Component({
@@ -9,8 +9,8 @@ import { ActivatedRoute, Router } from '@angular/router';
   standalone:false
 
 })
-export class ConventiondetailComponent  implements OnInit {
-  convention!: ConventionDto;
+export class ConventiondetailComponent   {
+  convention!: OrganisationDto;
   loading = true;
   errorMessage = '';
 

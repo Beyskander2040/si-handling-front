@@ -1,24 +1,276 @@
-<div class="error-dialog-container">
-  <div class="dialog-header">
-    <mat-icon class="error-icon">error_outline</mat-icon>
-    <h2 class="dialog-title">{{ data.title }}</h2>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Modal d'Erreur Moderne</title>
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: 'Inter', Arial, sans-serif;
+      background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+    
+    .modal-backdrop {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.6);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+      animation: fadeIn 0.3s ease-out;
+    }
+    
+    .error-dialog-container {
+      width: 460px;
+      max-width: 90vw;
+      padding: 32px;
+      border-radius: 20px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+      background-color: #fff;
+      position: relative;
+      overflow: hidden;
+      animation: slideUp 0.4s ease-out;
+    }
+    
+    .dialog-header {
+      display: flex;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+    
+    .error-icon-wrapper {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 60px;
+      height: 60px;
+      background: linear-gradient(135deg, #ffcdd2 0%, #ef9a9a 100%);
+      border-radius: 50%;
+      margin-right: 16px;
+      box-shadow: 0 4px 12px rgba(229, 57, 53, 0.3);
+    }
+    
+    .error-icon {
+      color: #d32f2f;
+      font-size: 32px;
+    }
+    
+    .dialog-title {
+      color: #d32f2f;
+      font-size: 24px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+    
+    .dialog-content {
+      margin-bottom: 28px;
+    }
+    
+    .error-main-text {
+      color: #424242;
+      font-size: 16px;
+      margin: 0 0 16px 0;
+      line-height: 1.6;
+      font-weight: 400;
+    }
+    
+    .error-code-container {
+      background: #fbe9e7;
+      padding: 16px;
+      border-radius: 12px;
+      margin-top: 20px;
+      border-left: 4px solid #e53935;
+    }
+    
+    .error-code-label {
+      color: #d32f2f;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    
+    .error-code {
+      color: #d32f2f;
+      font-family: 'Roboto Mono', monospace;
+      font-size: 14px;
+      word-break: break-all;
+      font-weight: 500;
+    }
+    
+    .dialog-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 14px;
+      margin-top: 10px;
+    }
+    
+    .cancel-btn {
+      background-color: transparent;
+      color: #555;
+      border: 1px solid #ddd;
+      padding: 12px 24px;
+      border-radius: 10px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease-in-out;
+      font-size: 14px;
+      font-family: 'Inter', sans-serif;
+    }
+    
+    .cancel-btn:hover {
+      background-color: #f5f5f5;
+      border-color: #ccc;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+    }
+    
+    .confirm-btn {
+      background: linear-gradient(135deg, #e53935 0%, #d32f2f 100%);
+      color: white;
+      border: none;
+      font-weight: 600;
+      padding: 12px 24px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s ease-in-out;
+      font-size: 14px;
+      font-family: 'Inter', sans-serif;
+      box-shadow: 0 4px 12px rgba(213, 47, 47, 0.3);
+    }
+    
+    .confirm-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(213, 47, 47, 0.4);
+    }
+    
+    @keyframes fadeIn {
+      0% { opacity: 0; }
+      100% { opacity: 1; }
+    }
+    
+    @keyframes slideUp {
+      0% { opacity: 0; transform: translateY(20px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    
+    @keyframes pulse {
+      0% { transform: scale(0.9); opacity: 0.7; }
+      50% { transform: scale(1.05); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    
+    .error-icon-wrapper {
+      animation: pulse 1s ease;
+    }
+    
+    /* Effet de lumière subtile */
+    .error-dialog-container::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0) 60%);
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <!-- Modal d'erreur -->
+  <div class="modal-backdrop">
+    <div class="error-dialog-container">
+      
+      <!-- Header -->
+      <div class="dialog-header">
+        <div class="error-icon-wrapper">
+          <span class="material-icons error-icon">error_outline</span>
+        </div>
+        <h2 class="dialog-title">{{ data.title }}</h2>
+      </div>
+
+      <!-- Content -->
+      <!-- <div class="dialog-content">
+        <div class="error-message">
+          <p class="error-main-text">{{ data.message }}</p> -->
+
+          <div class="error-code-container">
+            <div class="error-code-label">Code d'erreur :</div>
+            <div class="error-code">{{ data.message }}</div>
+          </div>
+        <!-- </div>
+      </div> -->
+
+      <!-- Actions -->
+      <div class="dialog-actions">
+      <button class="cancel-btn" (click)="close()">
+  Fermer
+</button>
+
+      
+      </div>
+
+    </div>
   </div>
 
-  <mat-dialog-content class="dialog-content">
-    <div class="error-message">
-      <p class="error-main-text">{{ data.message }}</p>
-      <!-- <ng-container *ngIf="data.code"> -->
-        <!-- <p class="error-code">Erreur : {{ data.code }}</p> -->
-      <!-- </ng-container> -->
-    </div>
-  </mat-dialog-content>
+  <script>
+    // Pour la démonstration, nous allons simuler les données dynamiques
+    // Dans Angular, ces données seraient passées via @Input() data
+    const data = {
+      title: "AEROPORT DEPART",
+      message: "Avion non trouvé : aaaa",
+      code: "AVION_NOT_FOUND"
+    };
 
-  <mat-dialog-actions class="dialog-actions">
-    <button mat-stroked-button mat-dialog-close class="cancel-btn">
-      Fermer
-    </button>
-    <button *ngIf="data.confirm" mat-flat-button color="warn" class="confirm-btn" [mat-dialog-close]="true">
-      {{ data.confirmText || 'Confirmer' }}
-    </button>
-  </mat-dialog-actions>
-</div>
+    // Fonction pour mettre à jour le contenu avec les données dynamiques
+    function updateModalContent() {
+      document.querySelector('.dialog-title').textContent = data.title;
+      document.querySelector('.error-main-text').textContent = data.message;
+      document.querySelector('.error-code').textContent = data.code;
+    }
+
+    // Mise à jour initiale
+    updateModalContent();
+
+    // Script pour fermer le modal
+    document.querySelector('.cancel-btn').addEventListener('click', function() {
+      document.querySelector('.modal-backdrop').style.display = 'none';
+    });
+    
+    document.querySelector('.confirm-btn').addEventListener('click', function() {
+      alert('Erreur signalée !');
+      document.querySelector('.modal-backdrop').style.display = 'none';
+    });
+
+    // Fonction pour changer les données (démonstration)
+    function changeData() {
+      data.title = "ERREUR SYSTÈME";
+      data.message = "Connexion au serveur perdue";
+      data.code = "SERVER_CONNECTION_ERROR";
+      updateModalContent();
+    }
+
+    // Décommentez la ligne ci-dessous pour voir le changement après 3 secondes
+    // setTimeout(changeData, 3000);
+  </script>
+</body>
+</html>

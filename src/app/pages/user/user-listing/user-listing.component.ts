@@ -184,6 +184,7 @@ render: function (data, type, full) {
 
 
       ],
+      
       createdRow: function (row, data, dataIndex) {
         $('td:eq(0)', row).addClass('d-flex align-items-center');
       },

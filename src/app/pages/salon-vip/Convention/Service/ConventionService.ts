@@ -22,7 +22,15 @@ export interface ConventionDto {
 }
 
 
-
+export interface OrganisationDto {
+  id?: number;
+  nom: string;
+  email: string;
+  nombrePassagersAutorises: number;
+  logo?: File | null; // le fichier logo
+  logoUrl: string;   // URL du logo après upload
+  code?: string;      // code généré par le backend
+}
 
 @Injectable({
   providedIn: 'root'
@@ -46,7 +54,37 @@ export class ConventionService {
       Authorization: `Bearer ${authData.authToken}`
     });
   }
+  getAllOrganisations(): Observable<OrganisationDto[]> {
+    return this.http.get<OrganisationDto[]>(`${this.baseUrl}/all`, {
+      headers: this.getAuthHeaders()
+    }).pipe(
+      tap(res => console.log('[OrganisationService] Organisations fetched:', res)),
+      catchError(err => {
+        console.error('[OrganisationService] Error fetching organisations:', err);
+        return throwError(() => err);
+      })
+    );
+  }
+      getLogo(filename: string): Observable<Blob> {
+  const url = `${this.baseUrl}/logos/${filename}`;
 
+  const lsValue = localStorage.getItem(this.authLocalStorageToken);
+  const authData = lsValue ? JSON.parse(lsValue) : null;
+
+  if (!authData?.authToken) {
+    throw new Error('Authentication token is missing');
+  }
+
+  const headers = new HttpHeaders({
+    Authorization: `Bearer ${authData.authToken}`
+  });
+
+  return this.http.get(url, {
+    headers,
+    responseType: 'blob',
+    withCredentials: true
+  });
+}
   // Récupérer toutes les conventions
   getAllConventions(): Observable<ConventionDto[]> {
     return this.http.get<ConventionDto[]>(`${this.baseUrl}/all`, {
@@ -58,28 +96,27 @@ export class ConventionService {
     );
   }
 
-  // Créer une convention
-   createConvention(convention: ConventionDto): Observable<ConventionDto> {
-    return this.http.post<ConventionDto>(`${this.baseUrl}/add`, convention, {
+ createOrganisation(org: OrganisationDto): Observable<OrganisationDto> {
+    const formData = new FormData();
+    formData.append('nom', org.nom);
+    formData.append('email', org.email);
+    formData.append('quota', org.nombrePassagersAutorises.toString());
+    if (org.logo) {
+      formData.append('logo', org.logo);
+    }
+
+    return this.http.post<OrganisationDto>(`${this.baseUrl}/creerAvecLogo`, formData, {
       headers: this.getAuthHeaders(),
       withCredentials: true
     }).pipe(
-      tap(res => console.log('[createConvention] Created:', res)),
-      catchError(this.handleError)
+      tap(res => console.log('[OrganisationService] Organisation created:', res)),
+      catchError(err => {
+        console.error('[OrganisationService] Error creating organisation:', err);
+        return throwError(() => err);
+      })
     );
   }
 
-  // Activer / Désactiver une convention
-  toggleConvention(id: number, active: boolean): Observable<void> {
-    const url = `${this.baseUrl}/${id}/status`;
-    return this.http.patch<void>(url, { active }, {
-      headers: this.getAuthHeaders(),
-      withCredentials: true
-    }).pipe(
-      tap(() => console.log(`[toggleConvention] Convention ${id} status changed to: ${active}`)),
-      catchError(this.handleError)
-    );
-  }
 
    deleteConvention(id: number): Observable<void> {
     return this.http.delete<void>(`${this.baseUrl}/${id}`, {
@@ -90,18 +127,31 @@ export class ConventionService {
       catchError(this.handleError)
     );
   }
-  getConventionById(id: number): Observable<ConventionDto> {
-    const url = `${this.baseUrl}/${id}`;
-    return this.http.get<ConventionDto>(url, {
+getConventionById(id: number): Observable<OrganisationDto> {
+    return this.http.get<OrganisationDto>(`${this.baseUrl}/${id}`, {
       headers: this.getAuthHeaders(),
       withCredentials: true
     }).pipe(
-      tap(response => console.log('[getconventionById] Response:', response)),
+      tap(res => console.log('[getConventionById] Response:', res)),
       catchError(this.handleError)
     );
   }
-  updateConvention(id: number, convention: ConventionDto): Observable<ConventionDto> {
-    return this.http.put<ConventionDto>(`${this.baseUrl}/${id}`, convention, {
+   updateConvention(
+    id: number,
+    nom: string,
+    email: string,
+    quota: number,
+    logoFile?: File
+  ): Observable<OrganisationDto> {
+    const formData = new FormData();
+    formData.append('nom', nom);
+    formData.append('email', email);
+    formData.append('quota', quota.toString());
+    if (logoFile) {
+      formData.append('logoFile', logoFile, logoFile.name);
+    }
+
+    return this.http.put<OrganisationDto>(`${this.baseUrl}/${id}`, formData, {
       headers: this.getAuthHeaders(),
       withCredentials: true
     }).pipe(

@@ -15,11 +15,14 @@ import { MatDialogModule } from '@angular/material/dialog';
 import { ValiderclasseComponent } from './Acces-ClasseVoyage/validerclasse/validerclasse.component';
 import { ValidercarteComponent } from './Acces-CarteFidilite/validercarte/validercarte.component';
 import { ValiderInvitationComponent } from './Acces-Invitation/valider-invitation/valider-invitation.component';
+import { PaimentComponent } from './Paiement/paiment/paiment.component';
+import { ValiderConventionComponent } from './Acces-Convention/valider-convention/valider-convention.component';
 
 
 
 @NgModule({
-  declarations: [AccesDashboardComponent,ValiderclasseComponent,ValidercarteComponent,ValiderInvitationComponent],
+  declarations: [AccesDashboardComponent,ValiderclasseComponent,ValidercarteComponent,
+    ValiderInvitationComponent,PaimentComponent,ValiderConventionComponent],
  imports: [
     RouterModule,
     CommonModule,
@@ -44,7 +47,14 @@ import { ValiderInvitationComponent } from './Acces-Invitation/valider-invitatio
         path: 'ValiderInvitation',
         component: ValiderInvitationComponent,       
       },
-
+       {
+        path: 'paiment',
+        component: PaimentComponent,       
+      },
+   {
+        path: 'convention',
+        component: ValiderConventionComponent,       
+      },
     ]),
     MatGridListModule,
     MatCardModule,

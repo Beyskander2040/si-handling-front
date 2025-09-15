@@ -6,6 +6,7 @@ import { environment } from '../../../../../environments/environment';
 import { AuthModel } from '../../models/auth.model';
 
 import { Router } from '@angular/router';
+import { jwtDecode } from 'jwt-decode';
 
 const API_USERS_URL = `${environment.apiUrl}`;  
 export type UserType = UserModel | undefined;
@@ -122,6 +123,28 @@ resetPassword(token: string, newPassword: string): Observable<any> {
       headers: httpHeaders,
     });
   }
+ getRoles(): string[] {
+   const auth = this.getAuthFromLocalStorage();
+   if (auth && auth.authToken) {
+     console.log('🔑 Token JWT récupéré du localStorage:', auth.authToken);
  
+     const decoded: any = jwtDecode(auth.authToken);
+     console.log('📜 Payload décodé du JWT:', decoded);
+ 
+     const roles = decoded.roles || [];
+     console.log('✅ Rôles extraits du JWT:', roles);
+ 
+     return roles;
+   }
+   console.warn('⚠️ Aucun token trouvé dans le localStorage');
+   return [];
+ }
+ 
+ hasRole(role: string): boolean {
+   const roles = this.getRoles();
+   const has = roles.includes(role);
+ 
+   console.log(`🔎 Vérification du rôle "${role}":`, has ? '✔️ trouvé' : '❌ non trouvé');
+   return has;}
 
 }

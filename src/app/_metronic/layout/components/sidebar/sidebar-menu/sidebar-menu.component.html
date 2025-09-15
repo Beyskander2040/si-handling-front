@@ -349,7 +349,7 @@
     </div> -->
 
     <!-- Customers -->
-    <div class="menu-item menu-accordion" data-kt-menu-trigger="click" routerLinkActive="here show">
+    <div  *ngIf=" authService.hasRole('ROLE_SUPERADMIN')" class="menu-item menu-accordion" data-kt-menu-trigger="click" routerLinkActive="here show">
       <span class="menu-link">
         <span class="menu-icon">
           <app-keenicon name="profile-user" class="fs-2"></app-keenicon>
@@ -402,7 +402,7 @@
       </div>
     </div>
  <!-- Section Gestion Compagnies -->
-<div class="menu-item menu-accordion" data-kt-menu-trigger="click" routerLinkActive="here show">
+<div  *ngIf="authService.hasRole('ROLE_ADMINCOMPAGNIE')|| authService.hasRole('ROLE_SUPERADMIN')" class="menu-item menu-accordion" data-kt-menu-trigger="click" routerLinkActive="here show">
   <span class="menu-link">
     <span class="menu-icon">
 <app-keenicon name="bank" class="fs-2"></app-keenicon>    
@@ -439,7 +439,7 @@
 </div>
 
 <!-- Nouvelle Section Vols -->
-<div class="menu-item menu-accordion" data-kt-menu-trigger="click" routerLinkActive="here show">
+<div  *ngIf="authService.hasRole('ROLE_VOLSADMIN') || authService.hasRole('ROLE_SUPERADMIN')" class="menu-item menu-accordion" data-kt-menu-trigger="click" routerLinkActive="here show">
   <span class="menu-link">
     <span class="menu-icon">
       <app-keenicon name="airplane" class="fs-2"></app-keenicon>
@@ -468,54 +468,69 @@
 </div>
 
 <!-- Nouvelle Section Vols -->
-<div class="menu-item menu-accordion" data-kt-menu-trigger="click" routerLinkActive="here show">
+<!-- Bloc complet visible uniquement pour ROLE_SALONVIP ou ROLE_SUPERADMIN -->
+<div *ngIf="authService.hasRole('ROLE_SALONVIP') || authService.hasRole('ROLE_SUPERADMIN')" 
+     class="menu-item menu-accordion" data-kt-menu-trigger="click" routerLinkActive="here show">
+
   <span class="menu-link">
     <span class="menu-icon">
-      <!-- Icône "sparkles" pour le Salon VIP (représente l'aspect premium) -->
       <app-keenicon name="sparkles" class="fs-2"></app-keenicon>
     </span>
     <span class="menu-title">Gestion Salon VIP</span>
     <span class="menu-arrow"></span>
   </span>
+
   <div class="menu-sub menu-sub-accordion">
     <div class="menu-item">
       <a class="menu-link without-sub" routerLink="/apps/SalonVIP" routerLinkActive="active">
-        <span class="menu-bullet">
-          <span class="bullet bullet-dot"></span>
-        </span>
-        <!-- Icône "tools" pour Paramétrage (représente la configuration) -->
-        <span class="menu-icon">
-          <app-keenicon name="tools" class="fs-2"></app-keenicon>
-        </span>
-        <span class="menu-title">Paramétrage Accés</span>
+        <span class="menu-bullet"><span class="bullet bullet-dot"></span></span>
+        <span class="menu-icon"><app-keenicon name="tools" class="fs-2"></app-keenicon></span>
+        <span class="menu-title">Paramétrage Accès</span>
       </a>
     </div>
-       <div class="menu-item">
+
+    <!-- Gestion Accès visible aussi ici -->
+    <div class="menu-item">
       <a class="menu-link without-sub" routerLink="/apps/accesSalonVIP" routerLinkActive="active">
-        <span class="menu-bullet">
-          <span class="bullet bullet-dot"></span>
-        </span>
-        <!-- Icône "tools" pour Paramétrage (représente la configuration) -->
-        <span class="menu-icon">
-          <app-keenicon name="tools" class="fs-2"></app-keenicon>
-        </span>
-        <span class="menu-title">Gestion Acées </span>
+        <span class="menu-bullet"><span class="bullet bullet-dot"></span></span>
+        <span class="menu-icon"><app-keenicon name="tools" class="fs-2"></app-keenicon></span>
+        <span class="menu-title">Gestion Accès</span>
       </a>
     </div>
-        <div class="menu-item">
+
+    <div class="menu-item">
       <a class="menu-link without-sub" routerLink="/apps/etatjournalier" routerLinkActive="active">
-        <span class="menu-bullet">
-          <span class="bullet bullet-dot"></span>
-        </span>
-        <!-- Icône "tools" pour Paramétrage (représente la configuration) -->
-        <span class="menu-icon">
-          <app-keenicon name="tools" class="fs-2"></app-keenicon>
-        </span>
+        <span class="menu-bullet"><span class="bullet bullet-dot"></span></span>
+        <span class="menu-icon"><app-keenicon name="tools" class="fs-2"></app-keenicon></span>
         <span class="menu-title">Journal des Accès</span>
       </a>
     </div>
   </div>
 </div>
+
+<!-- Bloc isolé pour ROLE_AGENTVIP -->
+<div *ngIf="authService.hasRole('ROLE_AGENTVIP')" 
+     class="menu-item menu-accordion" data-kt-menu-trigger="click" routerLinkActive="here show">
+
+  <span class="menu-link">
+    <span class="menu-icon">
+      <app-keenicon name="sparkles" class="fs-2"></app-keenicon>
+    </span>
+    <span class="menu-title">Gestion Salon VIP</span>
+    <span class="menu-arrow"></span>
+  </span>
+
+  <div class="menu-sub menu-sub-accordion">
+    <div class="menu-item">
+      <a class="menu-link without-sub" routerLink="/apps/accesSalonVIP" routerLinkActive="active">
+        <span class="menu-bullet"><span class="bullet bullet-dot"></span></span>
+        <span class="menu-icon"><app-keenicon name="tools" class="fs-2"></app-keenicon></span>
+        <span class="menu-title">Gestion Accès</span>
+      </a>
+    </div>
+  </div>
+</div>
+
   <!--end::Menu-->
 </div>
 <!--end::Menu wrapper-->

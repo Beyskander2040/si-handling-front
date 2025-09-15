@@ -132,9 +132,18 @@ private showErrorAlert(message: string) {
   };
   this.noticeSwal.fire();
 }
-delete($event: number) {
-throw new Error('Method not implemented.');
-}
+delete(id: number) {
+    console.log(`Attempting to delete serievols with ID: ${id}`);
+  
+    this.apiService.deleteSerieVol(id).subscribe({
+      next: () => {
+        console.log(`serievol with ID ${id} deleted successfully.`);
+      this.reloadEvent.emit(true);
+      },
+      error: (err) => {
+        console.error(`Failed to serievols with ID ${id}. Error:`, err);
+      }
+    });}
 edit($event: number) {
 throw new Error('Method not implemented.');
 }
@@ -200,8 +209,8 @@ datatableInstance: any;
        private zone: NgZone,
       private modalService: NgbModal){}
     datatableConfig: Config = {};
-  reloadEvent: EventEmitter<boolean> = new EventEmitter();
-  seriesVol1: SerieVolDTO[] = [];
+      reloadEvent: EventEmitter<boolean> = new EventEmitter();
+      seriesVol1: SerieVolDTO[] = [];
 
 iserieVol: SerieVolDTO = {
   id: 0,

@@ -1,6 +1,6 @@
-import { AfterViewInit, Component, EventEmitter, OnInit } from '@angular/core';
+import { AfterViewInit, Component, EventEmitter, OnInit, Output } from '@angular/core';
 import { Config } from 'datatables.net';
-import { ConventionDto, ConventionService } from '../Service/ConventionService';
+import { ConventionDto, ConventionService, OrganisationDto } from '../Service/ConventionService';
 import { Router } from '@angular/router';
 
 @Component({
@@ -19,6 +19,7 @@ throw new Error('Method not implemented.');
   datatableConfig: Config = {};
   reloadEvent: EventEmitter<boolean> = new EventEmitter();
 
+
   constructor(
     private conventionService: ConventionService,
     private router: Router
@@ -32,6 +33,7 @@ throw new Error('Method not implemented.');
 
   // Redirection vers le formulaire d'update
   onEdit(id: number): void {
+
     this.router.navigate(['/apps/SalonVIP/conventions/update', id]);
   }
 
@@ -47,57 +49,63 @@ throw new Error('Method not implemented.');
     });
   }
 
-  // Initialisation du DataTable
-  initializeTable(): void {
-    this.datatableConfig = {
-      serverSide: false,
-      ajax: (dataTablesParameters: any, callback: (data: any) => void) => {
-        this.conventionService.getAllConventions().subscribe(
-          (resp: ConventionDto[]) => {
-            const conventions = resp.map((c: ConventionDto) => ({
-              id: c.id,
-              reference: c.reference,
-              organisation: c.organisation,
-              dateDebut: c.dateDebut,
-              dateFin: c.dateFin,
-              active: c.active ? 'Oui' : 'Non',
-              conditions: c.conditionsAcces?.map(cond => 
-                `${cond.typeCarte} / ${cond.classeVoyage} (${cond.maxInvitationsParJour})`
-              ).join(', ') ?? '-'
-            }));
+// Initialisation du DataTable
+initializeTable(): void {
+  this.datatableConfig = {
+    serverSide: false,
+    ajax: (dataTablesParameters: any, callback: (data: any) => void) => {
+      this.conventionService.getAllOrganisations().subscribe(
+        (resp: OrganisationDto[]) => {
+          const organisations = resp.map((org: OrganisationDto) => ({
+           id: org.id,
+            nom: org.nom,
+            email: org.email,
+            nombrePassagersAutorises: org.nombrePassagersAutorises,
+            code: org.code,
+            logo: org.logoUrl.split('/').pop() // <-- on prend uniquement "1757501482263_images (3).jpeg"
+          }));
 
-            callback({
-              data: conventions,
-              recordsTotal: conventions.length,
-              recordsFiltered: conventions.length
-            });
-          },
-          error => {
-            console.error('Erreur chargement conventions', error);
-            callback({ data: [], recordsTotal: 0, recordsFiltered: 0 });
-          }
-        );
+          callback({
+            data: organisations,
+            recordsTotal: organisations.length,
+            recordsFiltered: organisations.length
+          });
+        },
+        error => {
+          console.error('Erreur chargement organisations', error);
+          callback({ data: [], recordsTotal: 0, recordsFiltered: 0 });
+        }
+      );
+    },
+    columns: [
+      {
+        title: 'Organisation',
+        data: null,
+        render: (data, type, row) => `
+          <div style="display:flex; align-items:center;">
+    <img class="secure-logo" data-filename="${row.logo}" 
+                 width="300" height="100" style="object-fit: contain;" />
+            <span>${row.nom}</span>
+          </div>
+        `
       },
-      columns: [
-        { title: 'Référence', data: 'reference' },
-        { title: 'Organisation', data: 'organisation' },
-        { title: 'Date début', data: 'dateDebut' },
-        { title: 'Date fin', data: 'dateFin' },
-        // { title: 'Conditions d’accès', data: 'conditions' },
-        { title: 'Active', data: 'active' },
-        // {
-        //   title: 'Actions',
-        //   data: null,
-        //   render: (data, type, row) => `
-        //     <button class="btn btn-sm btn-primary" onclick="window.dispatchEvent(new CustomEvent('editConvention', { detail: ${row.id} }))">Modifier</button>
-        //     <button class="btn btn-sm btn-danger" onclick="window.dispatchEvent(new CustomEvent('deleteConvention', { detail: ${row.id} }))">Supprimer</button>
-        //   `
-        // }
-      ],
-      drawCallback: () => {
-        // Gestion des clics sur les boutons dynamiques
-        
-      }
-    };
-  }
-}
+      { title: 'Email', data: 'email' },
+      { title: 'Passagers autorisés', data: 'nombrePassagersAutorises' },
+      { title: 'Code', data: 'code' }
+    ],
+    drawCallback: () => {
+      const images = document.querySelectorAll('img.secure-logo');
+      images.forEach(img => {
+        const filename = img.getAttribute('data-filename');
+        if (filename) {
+          this.conventionService.getLogo(filename).subscribe(blob => {
+            const objectUrl = URL.createObjectURL(blob);
+            img.setAttribute('src', objectUrl);
+          }, error => {
+            console.error(`Erreur chargement logo ${filename}`, error);
+          });
+        }
+      });
+    }
+  };
+}}

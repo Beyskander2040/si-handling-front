@@ -51,9 +51,9 @@
         {{ vols.code }}
       </option>
     </select>
-    <!-- <div class="text-danger" *ngIf="accesForm.get('referenceVol')?.invalid && accesForm.get('referenceVol')?.touched">
-      La référence de vol est obligatoire
-    </div> -->
+    <div class="text-danger" *ngIf="accesForm.get('referenceVol')?.hasError('required') && accesForm.get('referenceVol')?.touched">
+              La référence de vol est obligatoire
+            </div>
   </div>
 </div>
 </div>
@@ -69,6 +69,9 @@
               <option value="">Sélectionnez une compagnie</option>
               <option *ngFor="let c of compagnies" [value]="c.id">{{ c.nom }}</option>
             </select>
+             <div class="text-danger" *ngIf="accesForm.get('compagnieId')?.hasError('required') && accesForm.get('compagnieId')?.touched">
+              La compagnie est obligatoire
+            </div>
           </div>
           <div class="form-group">
             <label for="salonId">Salon</label>
@@ -76,6 +79,9 @@
               <option value="">Sélectionnez un salon</option>
               <option *ngFor="let s of salons" [value]="s.id">{{ s.nom }}</option>
             </select>
+                   <div class="text-danger" *ngIf="accesForm.get('salonId')?.hasError('required') && accesForm.get('salonId')?.touched">
+              Le salon est obligatoire
+            </div>
           </div>
         </div>
 
@@ -86,10 +92,16 @@
               <option value="">Sélectionnez une classe</option>
               <option *ngFor="let cl of classesVoyage" [value]="cl.id">{{ cl.nom }}</option>
             </select>
+             <div class="text-danger" *ngIf="accesForm.get('classeId')?.hasError('required') && accesForm.get('classeId')?.touched">
+              La carte de fidélité est obligatoire
+            </div>
           </div>
           <div class="form-group">
             <label for="nombreInvites">Nombre d'invités</label>
             <input type="number" id="nombreInvites" class="form-control" formControlName="nombreInvites" min="0" max="5">
+             <div class="text-danger" *ngIf="accesForm.get('nombreInvites')?.hasError('required') && accesForm.get('nombreInvites')?.touched">
+              Le nombre d'invités est obligatoire
+            </div>
           </div>
         </div>
       </div>
@@ -115,12 +127,7 @@
               </div>
             </div>
 
-            <div class="form-row">
-              <div class="form-group">
-                <label>Email</label>
-                <input type="email" class="form-control" placeholder="email@exemple.com" formControlName="email">
-              </div>
-            </div>
+          
           </div>
         </div>
 
@@ -135,7 +142,7 @@
           <i class="fas fa-times"></i> Annuler
         </button>
 
-        <button type="submit" class="btn btn-primary" id="submitBtn">
+ <button type="submit" class="btn btn-primary" id="submitBtn" [disabled]="accesForm.invalid">
           <i class="fas fa-check-circle"></i> Valider l'accès
         </button>
       </div>
